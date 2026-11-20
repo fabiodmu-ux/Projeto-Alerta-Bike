@@ -152,3 +152,49 @@ def test_desempenho_consulta_local(client):
         assert client.get("/api/consulta/BK123456789").status_code == 200
         tempos.append(time.perf_counter() - t)
     assert sorted(tempos)[2] < 1.5
+
+
+# ---------- Geolocalização opcional (apenas o proprietário vê) ----------
+def test_alerta_com_geolocalizacao_visivel_so_ao_dono(client):
+    h = registrar(client)
+    bike = cadastrar_bike(client, h).json()
+    r = client.post(f"/api/me/bicicletas/{bike['id']}/alerta", headers=h,
+                    json={"bairro": "Fazenda", "latitude": -26.9078, "longitude": -48.6619})
+    assert r.status_code == 201
+    assert r.json()["alerta_ativo"]["latitude"] == -26.9078
+    publico = client.get("/api/consulta/BK123456789").text
+    assert "-26.9" not in publico and "latitude" not in publico and "longitude" not in publico
+
+
+def test_geolocalizacao_invalida_e_rejeitada(client):
+    h = registrar(client)
+    bike = cadastrar_bike(client, h).json()
+    url = f"/api/me/bicicletas/{bike['id']}/alerta"
+    assert client.post(url, headers=h, json={"bairro": "Centro", "latitude": 95, "longitude": 0}).status_code == 422
+    assert client.post(url, headers=h, json={"bairro": "Centro", "latitude": -26.9}).status_code == 422
+    assert client.post(url, headers=h, json={"bairro": "Centro"}).status_code == 201
+
+
+# ---------- Cobertura de bordas ----------
+def test_foto_do_proprietario_e_limite_de_tamanho(client):
+    h = registrar(client)
+    bike = cadastrar_bike(client, h).json()
+    r = client.post(f"/api/me/bicicletas/{bike['id']}/foto", headers=h, files={"foto": ("a.png", PNG, "image/png")})
+    assert r.status_code == 200 and r.json()["foto_url"].startswith("/uploads/")
+    grande = b"\xff\xd8\xff" + b"0" * (2 * 1024 * 1024 + 10)
+    r = client.post(f"/api/me/bicicletas/{bike['id']}/foto", headers=h, files={"foto": ("a.jpg", grande, "image/jpeg")})
+    assert r.status_code == 413
+
+
+def test_encerrar_sem_alerta_e_chassi_invalido_no_cadastro(client):
+    h = registrar(client)
+    bike = cadastrar_bike(client, h).json()
+    assert client.post(f"/api/me/bicicletas/{bike['id']}/alerta/encerrar", headers=h).status_code == 409
+    assert cadastrar_bike(client, h, chassi="AB").status_code == 422
+    assert cadastrar_bike(client, h, chassi="AB-123/456").status_code == 422
+
+
+def test_mensagem_de_validacao_orientativa(client):
+    r = client.get("/api/consulta/AB")
+    assert r.status_code == 422
+    assert r.json()["detail"] == "Chassi inválido: informe apenas letras e números sem espaços"

@@ -1,7 +1,7 @@
 """Entidades: Usuario, Bicicleta, Alerta e Avistamento (modelo relacional normalizado)."""
 from datetime import datetime, timezone
 
-from sqlalchemy import (Boolean, CheckConstraint, DateTime, ForeignKey, Integer,
+from sqlalchemy import (Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer,
                         String, Text, UniqueConstraint)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -57,6 +57,8 @@ class Alerta(Base):
     bairro: Mapped[str] = mapped_column(String(80), nullable=False)
     local_referencia: Mapped[str | None] = mapped_column(String(120))
     relato_curto: Mapped[str | None] = mapped_column(String(300))
+    latitude: Mapped[float | None] = mapped_column(Float)   # geolocalização opcional (só o dono vê)
+    longitude: Mapped[float | None] = mapped_column(Float)
     criado_em: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_agora)
     encerrado_em: Mapped[datetime | None] = mapped_column(DateTime)
 

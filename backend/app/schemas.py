@@ -2,7 +2,8 @@
 import re
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_serializer, field_validator
+from pydantic import (BaseModel, ConfigDict, EmailStr, Field, field_serializer, field_validator,
+                      model_validator)
 
 CHASSI_RE = re.compile(r"^[A-Z0-9]{4,30}$")
 MSG_CHASSI = "Chassi inválido: informe apenas letras e números sem espaços"
@@ -96,11 +97,19 @@ class AlertaIn(BaseModel):
     bairro: str = Field(min_length=2, max_length=80)
     local_referencia: str | None = Field(default=None, max_length=120)
     relato_curto: str | None = Field(default=None, max_length=300)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
 
     @field_validator("bairro", "local_referencia", "relato_curto")
     @classmethod
     def _txt(cls, v):
         return _texto_seguro(v)
+
+    @model_validator(mode="after")
+    def _coordenadas_juntas(self):
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Informe latitude e longitude juntas ou nenhuma das duas")
+        return self
 
 
 class AlertaOut(BaseModel):
@@ -110,6 +119,8 @@ class AlertaOut(BaseModel):
     bairro: str
     local_referencia: str | None = None
     relato_curto: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
     criado_em: datetime
     encerrado_em: datetime | None = None
     total_avistamentos: int = 0

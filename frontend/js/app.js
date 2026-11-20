@@ -117,8 +117,8 @@
 
   function pill(ativo) {
     return ativo
-      ? el("span", { class: "pill pill-alert" }, icon("i-alert"), "Alerta ativo")
-      : el("span", { class: "pill pill-ok" }, icon("i-check"), "Sem alerta ativo");
+      ? el("span", { class: "pill pill-alert" }, icon("i-alert"), "ALERTA ATIVO")
+      : el("span", { class: "pill pill-ok" }, icon("i-shield"), "REGULAR");
   }
 
   // ---------- Feedback ----------
@@ -143,7 +143,7 @@
   }
 
   // ---------- Diálogo (bottom sheet acessível) ----------
-  function sheet({ titulo, intro, campos = [], confirmar, perigo = false, cancelar = "Cancelar" }) {
+  function sheet({ titulo, intro, campos = [], confirmar, perigo = false, cancelar = "Cancelar", geolocalizacao = false }) {
     return new Promise((resolve) => {
       const dlg = $("#dlg");
       const form = clear($("#dlg-form"));
@@ -157,6 +157,20 @@
           : el("input", { id: "dlg-" + c.id, type: "text", maxlength: c.max || 120, placeholder: c.dica || "", autocomplete: "off" }));
       });
       const erro = el("p", { class: "error", role: "alert", hidden: true });
+      let coords = null;
+      if (geolocalizacao) {
+        const estado = el("p", { class: "hint", role: "status", "aria-live": "polite", text: "Opcional: anexe sua localização atual ao alerta. Ela fica visível só para você." });
+        const btnGeo = el("button", { class: "btn btn-outline", type: "button" }, icon("i-pin"), "Usar minha localização");
+        btnGeo.addEventListener("click", () => {
+          if (!navigator.geolocation) { estado.textContent = "Seu navegador não oferece localização. Informe o bairro manualmente."; return; }
+          estado.textContent = "Obtendo localização…";
+          navigator.geolocation.getCurrentPosition(
+            (p) => { coords = { latitude: +p.coords.latitude.toFixed(5), longitude: +p.coords.longitude.toFixed(5) }; estado.textContent = "Localização anexada ao alerta."; },
+            () => { coords = null; estado.textContent = "Não foi possível obter a localização. Permita o acesso ou informe o bairro manualmente."; },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+        });
+        form.append(btnGeo, estado);
+      }
       form.append(erro);
       if (confirmar) form.append(el("button", { class: "btn " + (perigo ? "btn-danger" : "btn-primary"), type: "submit" }, confirmar));
       form.append(el("button", { class: "btn btn-outline", type: "button", onclick: () => dlg.close("cancel") }, cancelar));
@@ -173,6 +187,7 @@
           if (/[<>]/.test(v)) { erro.textContent = "Não use os caracteres < ou >."; erro.hidden = false; return; }
           valores[c.id] = v;
         }
+        if (coords) Object.assign(valores, coords);
         resultado = valores;
         dlg.close("ok");
       };
@@ -329,6 +344,7 @@
     const v = await sheet({
       titulo: "Acionar alerta de furto",
       intro: "O alerta aparece na consulta pública na mesma hora e ajuda a comunidade a localizar sua bicicleta.",
+      geolocalizacao: true,
       campos: [
         { id: "bairro", rotulo: "Bairro da Ocorrência", obrigatorio: true, min: 2, max: 80, dica: "Ex.: Fazenda" },
         { id: "local_referencia", rotulo: "Local de Referência", opcional: true, max: 120, dica: "Ex.: em frente ao mercado" },
@@ -339,7 +355,8 @@
     if (!v) return;
     try {
       await api(`/api/me/bicicletas/${b.id}/alerta`, { method: "POST", auth: true, json: {
-        bairro: v.bairro, local_referencia: v.local_referencia || null, relato_curto: v.relato_curto || null } });
+        bairro: v.bairro, local_referencia: v.local_referencia || null, relato_curto: v.relato_curto || null,
+        latitude: v.latitude ?? null, longitude: v.longitude ?? null } });
       toast("Alerta ativado. Ele já aparece na consulta pública.");
     } catch (e) { toast(e.message, true); }
     telaArea();
