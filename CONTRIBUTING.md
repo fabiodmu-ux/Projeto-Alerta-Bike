@@ -1,126 +1,31 @@
-# Contribuindo para o Projeto-Alerta-Bike
+# Contribuindo
 
-Obrigado por considerar contribuir para o **Alerta Bike**! Este documento fornece diretrizes e instruções para contribuir com o projeto.
+## Ambiente
 
-## Como Contribuir
+Siga o [SETUP.md](SETUP.md). Antes de abrir um PR, rode os testes e o front-end localmente:
 
-### 1. Reportar Bugs
-
-Se você encontrar um bug, abra uma [issue](https://github.com/fabiodmu-ux/Projeto-Alerta-Bike/issues) com as seguintes informações:
-
-- **Título descritivo**: Uma linha clara descrevendo o problema
-- **Descrição detalhada**: Explique o comportamento esperado versus o comportamento atual
-- **Passos para reproduzir**: Liste os passos específicos para reproduzir o bug
-- **Exemplos**: Forneça exemplos específicos de reproduzir o caso
-- **Ambiente**: Sistema operacional, versão do Node.js, navegador, etc.
-
-### 2. Sugerir Melhorias
-
-Sugestões de novas funcionalidades são bem-vindas! Para sugerir uma melhoria:
-
-- Use um **título claro e descritivo** para a sugestão
-- Forneça uma **descrição detalhada** da funcionalidade proposta
-- Liste alguns **exemplos** de como a funcionalidade funcionaria
-- Explique **por que essa melhoria seria útil** para os usuários
-
-### 3. Submeter Pull Requests
-
-Seguir estas diretrizes ajudará a garantir que seu PR seja aceito rapidamente:
-
-#### Preparação
-
-1. **Fork o repositório** e crie uma branch a partir de `main`
-   ```bash
-   git checkout -b feature/sua-feature-descritiva
-   ```
-
-2. **Faça suas mudanças** seguindo os padrões do projeto
-   - Mantenha o código limpo e bem documentado
-   - Adicione comentários quando necessário
-   - Siga os padrões de código existentes
-
-3. **Adicione testes** (se aplicável)
-   - Escreva testes para novas funcionalidades
-   - Certifique-se de que todos os testes passam
-
-4. **Atualize a documentação**
-   - Atualize README.md se necessário
-   - Atualize API.md para mudanças de API
-   - Atualize ARCHITECTURE.md para mudanças estruturais
-
-5. **Commit suas mudanças**
-   ```bash
-   git commit -m "Tipo: descrição clara das mudanças"
-   ```
-   - Use mensagens de commit claras e descritivas
-   - Tipos sugeridos: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
-
-6. **Push para sua branch**
-   ```bash
-   git push origin feature/sua-feature-descritiva
-   ```
-
-7. **Abra um Pull Request**
-   - Descreva claramente o que foi mudado e por quê
-   - Referencia qualquer issue relacionada (ex: "Closes #123")
-   - Inclua screenshots/gifs se houver mudanças visuais
-
-## Padrões do Projeto
-
-### Estrutura de Código
-
-- Mantenha o código modular e reutilizável
-- Siga as convenções de nomenclatura existentes
-- Use nomes significativos para variáveis e funções
-- Adicione comentários para lógica complexa
-
-### Documentação
-
-- Todas as funções públicas devem ter comentários explicativos
-- Mantenha o README.md atualizado
-- Adicione exemplos de uso quando aplicável
-- Documente dependências externas
-
-### Commits
-
-Seguir o padrão Conventional Commits:
-
-```
-<tipo>(<escopo>): <subject>
-
-<body>
-
-<footer>
+```bash
+cd backend && python -m pytest -q --cov=app --cov-fail-under=80 tests
+node --check ../frontend/js/app.js
 ```
 
-**Tipos:**
-- `feat`: Uma nova funcionalidade
-- `fix`: Uma correção de bug
-- `docs`: Mudanças na documentação
-- `style`: Mudanças que não afetam o significado do código
-- `refactor`: Refatoração de código sem mudanças de funcionalidade
-- `test`: Adicionar ou atualizar testes
-- `chore`: Mudanças em build, dependências, etc.
+## Fluxo de trabalho
 
-## Processo de Review
+1. Crie uma branch a partir de `main`: `feat/…`, `fix/…`, `docs/…` ou `test/…`.
+2. Faça **commits pequenos e com uma única finalidade**, no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `tipo(escopo): resumo no imperativo`, seguido de um corpo que explica o *porquê*.
+   Tipos: `feat`, `fix`, `test`, `docs`, `ci`, `refactor`, `chore`.
+3. Abra um Pull Request usando o modelo em [`docs/PULL_REQUEST.md`](docs/PULL_REQUEST.md).
+4. Faça a **auto-revisão** no próprio PR: comente no código pelo menos um ponto de arquitetura/refatoração e um de qualidade/segurança.
+5. Espere o CI ficar verde antes de mesclar.
 
-1. Um mantenedor será atribuído ao seu PR
-2. O código será revisado para qualidade e conformidade
-3. Você pode receber solicitações de mudanças
-4. Após aprovação, seu PR será mesclado
+## Padrões do projeto
 
-## Código de Conduta
+- **Back-end:** toda entrada passa por um schema Pydantic; consultas só pelo ORM (nada de SQL montado por texto); toda rota autenticada que recebe um `id` confere a titularidade do recurso.
+- **Front-end:** texto vindo da API entra no DOM só por `textContent`; sem `innerHTML`, scripts ou estilos inline (a CSP bloqueia).
+- **Privacidade:** a resposta pública é montada campo a campo; nunca devolva o modelo `Usuario` nem coordenadas.
+- **Acessibilidade (RNF04):** contraste ≥ 4,5:1, alvos ≥ 48 px, estado indicado por cor + ícone + texto, rótulos associados aos campos. Rode o axe em 360 px antes de alterar telas.
+- **Testes:** toda correção de bug ganha um teste que a reproduz; mantenha a cobertura acima de 80%.
 
-Por favor, note que este projeto está vinculado a um [Código de Conduta](./CODE_OF_CONDUCT.md). Ao participar, você concorda em manter uma comunidade respeitosa e inclusiva.
+## Reportar bugs e sugerir melhorias
 
-## Dúvidas?
-
-Se tiver dúvidas sobre como contribuir, abra uma [discussion](https://github.com/fabiodmu-ux/Projeto-Alerta-Bike/discussions) ou envie um email para fabiodmu@gmail.com.
-
-## Licença
-
-Ao contribuir para este projeto, você concorda que suas contribuições serão licenciadas sob a [Licença MIT](./LICENSE).
-
----
-
-Obrigado por contribuir para o Alerta Bike! 🚴
+Abra uma [issue](https://github.com/fabiodmu-ux/projeto-alerta-bike/issues) com: passos para reproduzir, comportamento esperado e observado, navegador/sistema e, se possível, uma captura de tela.

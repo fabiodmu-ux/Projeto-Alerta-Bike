@@ -1,0 +1,47 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/fabiodmu-ux/projeto-alerta-bike/backend
+plugins: platformdirs-4.13.5, anyio-4.15.1, cov-7.1.0
+collecting ... collected 18 items
+
+tests/test_alerta_bike.py::test_consulta_publica_sem_login_nao_vaza_dados_do_dono PASSED [  5%]
+tests/test_alerta_bike.py::test_consulta_chassi_inexistente_404 PASSED   [ 11%]
+tests/test_alerta_bike.py::test_normalizacao_e_unicidade_do_chassi PASSED [ 16%]
+tests/test_alerta_bike.py::test_injecao_sql_no_chassi_e_rejeitada PASSED [ 22%]
+tests/test_alerta_bike.py::test_xss_armazenado_e_rejeitado PASSED        [ 27%]
+tests/test_alerta_bike.py::test_cabecalhos_de_seguranca PASSED           [ 33%]
+tests/test_alerta_bike.py::test_senha_armazenada_como_bcrypt_custo_12 PASSED [ 38%]
+tests/test_alerta_bike.py::test_politica_de_senha_e_email_duplicado PASSED [ 44%]
+tests/test_alerta_bike.py::test_login_mensagem_generica_e_rate_limit PASSED [ 50%]
+tests/test_alerta_bike.py::test_rotas_protegidas_exigem_token PASSED     [ 55%]
+tests/test_alerta_bike.py::test_ciclo_completo_alerta_avistamento_historico PASSED [ 61%]
+tests/test_alerta_bike.py::test_idor_nao_permite_mexer_em_bike_alheia PASSED [ 66%]
+tests/test_alerta_bike.py::test_desempenho_consulta_local PASSED         [ 72%]
+tests/test_alerta_bike.py::test_alerta_com_geolocalizacao_visivel_so_ao_dono PASSED [ 77%]
+tests/test_alerta_bike.py::test_geolocalizacao_invalida_e_rejeitada PASSED [ 83%]
+tests/test_alerta_bike.py::test_foto_do_proprietario_e_limite_de_tamanho PASSED [ 88%]
+tests/test_alerta_bike.py::test_encerrar_sem_alerta_e_chassi_invalido_no_cadastro PASSED [ 94%]
+tests/test_alerta_bike.py::test_mensagem_de_validacao_orientativa PASSED [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------
+app/__init__.py                   0      0   100%
+app/config.py                    15      0   100%
+app/database.py                  20      0   100%
+app/main.py                      52      2    96%   29, 70
+app/models.py                    53      0   100%
+app/routers/__init__.py           0      0   100%
+app/routers/auth.py              30      3    90%   24-26
+app/routers/proprietario.py      77      3    96%   54-56
+app/routers/publico.py           37      1    97%   55
+app/schemas.py                  138      2    99%   20, 42
+app/security.py                  49      1    98%   50
+app/uploads.py                   26      3    88%   19, 25, 30
+-----------------------------------------------------------
+TOTAL                           497     15    97%
+Required test coverage of 80% reached. Total coverage: 96.98%
+============================== 18 passed in 6.76s ==============================
