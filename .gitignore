@@ -3,3 +3,15 @@ node_modules/
 
 # Ignorar variáveis de ambiente
 .env
+
+# Python / Alerta Bike
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+backend/*.db
+backend/*.db-*
+backend/uploads/
+.env
