@@ -32,7 +32,7 @@ h1,h2{margin:0}
 .card{background:var(--card);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
 .card-tint{background:var(--tint);border-color:#d3dff5}
 .card-title{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.5rem;color:var(--navy)}
-.field-icon{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:0 12px;min-height:var(--tap)}
+.field-icon{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:0 12px;min-height:calc(var(--tap) + 4px)}
 .field-icon:focus-within{border-color:var(--navy)}
 .field-icon .ico{color:var(--navy)}
 .field-icon input{border:0;outline:0;min-height:44px;flex:1;background:transparent;box-shadow:none;padding:0}
@@ -127,7 +127,7 @@ dialog.sheet h2{color:var(--navy);font-size:1.3rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---------- Ajustes pós-verificação visual ---------- */
-.field-icon input[type=text]{border:0;min-height:44px;padding:0;flex:1;border-radius:0}
+.field-icon input[type=text]{border:0;min-height:48px;padding:0;flex:1;border-radius:0}
 .field-icon input[type=text]:focus{border:0}
 .facts.card{padding:14px 16px;margin:0}
 .home-body{margin-top:0;padding-top:4px}
