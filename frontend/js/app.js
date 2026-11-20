@@ -1,5 +1,5 @@
 /* Alerta Bike — camada de apresentação (JS ES6+, sem frameworks).
-   Segurança (XSS): todo texto vindo da API entra no DOM por textContent; nunca innerHTML. */
+   Segurança (XSS): todo texto vindo da API entra no DOM por textContent; nunca como HTML. */
 (() => {
   "use strict";
 

@@ -2,51 +2,60 @@ name: CI - Alerta Bike
 
 on:
   push:
-    branches:
-      - main
-      - develop
+    branches: [main, develop, "feat/**"]
   pull_request:
-    branches:
-      - main
-      - develop
+    branches: [main, develop]
 
 jobs:
-  validate:
-    name: Validar Projeto
+  backend:
+    name: Testes, cobertura e segurança
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: backend
     steps:
-      - name: Checkout do código
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Verificar estrutura do projeto
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Instalar dependências
         run: |
-          echo "Arquivos encontrados:"
-          ls -la
+          pip install -r requirements.txt
+          pip install pytest-cov pip-audit
 
-     - name: Verificar HTML
-  run: |
-    if find . -name "*.html" | grep -q .; then
-      echo "✅ Arquivos HTML encontrados."
-    else
-      echo "⚠️ Nenhum arquivo HTML encontrado."
-    fi
+      - name: Testes automatizados com cobertura mínima de 80%
+        run: python -m pytest -q --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=80 tests
 
-- name: Verificar CSS
-  run: |
-    if find . -name "*.css" | grep -q .; then
-      echo "✅ Arquivos CSS encontrados."
-    else
-      echo "⚠️ Nenhum arquivo CSS encontrado."
-    fi
+      - name: Auditoria de vulnerabilidades nas dependências
+        run: pip-audit -r requirements.txt
 
-- name: Verificar JavaScript
-  run: |
-    if find . -name "*.js" | grep -q .; then
-      echo "✅ Arquivos JavaScript encontrados."
-    else
-      echo "⚠️ Nenhum arquivo JavaScript encontrado."
-    fi
+      - name: Enviar relatório de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: backend/coverage.xml
 
-      - name: Workflow concluído
-        run: echo "Validação realizada com sucesso."
+  frontend:
+    name: Validar interface (sintaxe JS e CSP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verificar sintaxe do JavaScript
+        run: node --check frontend/js/app.js
+      - name: Garantir ausência de scripts e estilos inline (compatível com a CSP)
+        run: |
+          if grep -nE '<script[^>]*>[^<]|style=|onclick=' frontend/index.html; then
+            echo "Encontrado código inline que a CSP bloqueia"; exit 1
+          fi
+          echo "OK: sem código inline"
+      - name: Garantir uso de textContent (sem innerHTML)
+        run: |
+          if grep -n 'innerHTML' frontend/js/app.js; then echo "innerHTML proibido (XSS)"; exit 1; fi
+          echo "OK: sem innerHTML"
