@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a66">
+<title>Alerta Bike</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+
+<!-- Sprite de ícones (SVG inline; cor via currentColor) -->
+<svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-bike" viewBox="0 0 64 40"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="28" r="10.5"/><circle cx="51" cy="28" r="10.5"/><path d="M13 28 24 11h20l7 17M24 11l7 17H13M31 28 44 11M20.5 7.5h8M44 11l-3-4.5h6"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.9-4.9"/></g></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.8 21c0-4.6 3.7-7 8.2-7s8.2 2.4 8.2 7z"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m6.8 12.4 3.5 3.5 6.9-7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 6.5v7" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.6" fill="#fff"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 10.8v6.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.6" fill="#fff"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><g fill="currentColor"><path d="M5.5 17.5v-6.2a6.5 6.5 0 0 1 13 0v6.2l1.8 2H3.7z"/><path d="M9.7 21.2a2.4 2.4 0 0 0 4.6 0z"/></g></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3.5 8.5h3.8l1.7-2.8h6l1.7 2.8h3.8v11h-17z"/><circle cx="12" cy="13.4" r="3.6"/></g></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5 2.5 10l7 3 3 7.5z" fill="currentColor"/><path d="m21.5 2.5-12 10.5" stroke="#fff" stroke-width="1.6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M2.8 11.5 12 3l9.2 8.5h-2.7V21h-5v-6h-3v6h-5v-9.5z" fill="currentColor"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M5.5 20v-7M12 20V5M18.5 20v-9"/></g></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15.5 4.5-7.5 7.5 7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1.8 20.5 5v6.3c0 5.3-3.6 9.2-8.5 11-4.9-1.8-8.5-5.7-8.5-11V5z" fill="currentColor"/><path d="m8 12.2 2.9 2.9 5.3-5.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="4" width="2" height="16"/><rect x="5.5" y="4" width="1" height="16"/><rect x="8" y="4" width="3" height="16"/><rect x="12.5" y="4" width="1" height="16"/><rect x="15" y="4" width="2.2" height="16"/><rect x="18.6" y="4" width="1.2" height="16"/><rect x="21" y="4" width="1" height="16"/></g></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/></g></symbol>
+</svg>
+
+<div id="app">
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ================= TELA 1 — Consulta pública ================= -->
+  <section class="view view-home" data-view="home" aria-labelledby="home-title" hidden>
+    <header class="hero">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 100 112" role="img" aria-label="Escudo com bicicleta">
+          <path d="M50 5 93 20v33c0 28-18 46-43 55C25 99 7 81 7 53V20z" fill="none" stroke="#ffd100" stroke-width="7" stroke-linejoin="round"/>
+          <use href="#i-bike" x="17" y="38" width="66" height="41" class="c-white"/>
+        </svg>
+        <h1 id="home-title" class="brand-name"><span>Alerta</span><span class="y">Bike</span></h1>
+      </div>
+      <p class="tagline">Mais segurança para<br>quem pedala em Itajaí</p>
+      <svg class="wave" viewBox="0 0 480 70" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 22C120 66 300 0 480 34V70H0z" fill="#ffd100"/>
+        <path d="M0 44C140 76 320 16 480 52V70H0z" fill="#f4f7fc"/>
+      </svg>
+    </header>
+
+    <div class="home-body">
+      <form id="form-consulta" class="card card-tint" novalidate>
+        <h2 class="card-title"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>Consultar Bicicleta</h2>
+        <p class="muted center">Digite o número do chassi para<br>verificar o status da sua bicicleta.</p>
+        <label class="sr-only" for="chassi">Número de série do quadro (chassi)</label>
+        <div class="field-icon">
+          <svg class="ico" aria-hidden="true"><use href="#i-barcode"/></svg>
+          <input id="chassi" name="chassi" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+                 spellcheck="false" maxlength="40" placeholder="Ex.: BK123456789" aria-describedby="chassi-dica chassi-erro">
+        </div>
+        <p id="chassi-dica" class="hint">O número fica gravado na parte inferior do quadro, junto ao movimento central.</p>
+        <p id="chassi-erro" class="error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>Consultar</button>
+      </form>
+
+      <div class="divider"><span>ou</span></div>
+      <button class="btn btn-outline" id="btn-area" type="button"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Acessar Área do Proprietário</button>
+
+      <p class="chip chip-info"><svg class="ico c-green" aria-hidden="true"><use href="#i-shield"/></svg><span>Informação segura e<br>sem necessidade de login<br>para consulta pública.</span></p>
+    </div>
+
+    <svg class="skyline" viewBox="0 0 480 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g fill="#a9c1ee"><rect x="22" y="40" width="26" height="58"/><rect x="52" y="58" width="22" height="40"/><rect x="78" y="48" width="18" height="50"/><rect x="392" y="52" width="24" height="46"/><rect x="420" y="38" width="28" height="60"/><rect x="452" y="60" width="22" height="38"/></g>
+      <g fill="#7f9fdc"><rect x="8" y="64" width="20" height="34"/><rect x="100" y="70" width="22" height="28"/><rect x="368" y="66" width="22" height="32"/></g>
+      <g stroke="#2d5bb8" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M60 78H430"/><path d="M150 40v40M340 40v40"/>
+        <path d="M60 78Q105 40 150 40Q245 84 340 40Q385 40 430 78"/>
+        <path d="M180 56v22M210 68v10M245 72v6M280 68v10M310 56v22"/>
+      </g>
+      <path d="M0 98C100 82 160 112 260 98S420 84 480 98V120H0z" fill="#2d5bb8"/>
+      <path d="M0 108C120 96 200 120 300 108S430 100 480 108V120H0z" fill="#ffd100"/>
+    </svg>
+  </section>
+
+  <!-- ================= Autenticação ================= -->
+  <section class="view" data-view="login" aria-labelledby="login-title" hidden>
+    <header class="topbar"><button class="icon-btn" data-nav="#/" aria-label="Voltar ao início"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button><h1 id="login-title">Área do Proprietário</h1><span class="icon-btn ghost"></span></header>
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-label="Acesso">
+        <button role="tab" id="tab-entrar" aria-selected="true" aria-controls="form-login" class="tab">Entrar</button>
+        <button role="tab" id="tab-criar" aria-selected="false" aria-controls="form-registro" class="tab" tabindex="-1">Criar conta</button>
+      </div>
+      <form id="form-login" class="card" novalidate role="tabpanel" aria-labelledby="tab-entrar">
+        <label for="login-email">E-mail</label>
+        <input id="login-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+        <label for="login-senha">Senha</label>
+        <input id="login-senha" type="password" autocomplete="current-password" required>
+        <p class="error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Entrar</button>
+      </form>
+      <form id="form-registro" class="card" novalidate role="tabpanel" aria-labelledby="tab-criar" hidden>
+        <label for="reg-nome">Nome completo</label>
+        <input id="reg-nome" type="text" autocomplete="name" required maxlength="120">
+        <label for="reg-email">E-mail</label>
+        <input id="reg-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com">
+        <label for="reg-senha">Senha</label>
+        <input id="reg-senha" type="password" autocomplete="new-password" required minlength="8" aria-describedby="reg-dica">
+        <p id="reg-dica" class="hint">Mínimo de 8 caracteres, combinando letras e números.</p>
+        <p class="error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Criar conta</button>
+      </form>
+      <p class="chip chip-info"><svg class="ico c-green" aria-hidden="true"><use href="#i-shield"/></svg><span>Coletamos só nome e e-mail. Seus dados nunca aparecem na consulta pública.</span></p>
+    </div>
+  </section>
+
+  <!-- ================= TELA 2 — Minha Área ================= -->
+  <section class="view" data-view="area" aria-labelledby="area-title" hidden>
+    <header class="topbar"><button class="icon-btn" data-nav="#/" aria-label="Voltar ao início"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button><h1 id="area-title">Minha Área</h1><button class="icon-btn" id="btn-conta" aria-label="Minha conta"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg></button></header>
+    <div class="panel">
+      <div class="section-head">
+        <svg class="bike-ico c-navy" aria-hidden="true"><use href="#i-bike"/></svg>
+        <div><h2>Minhas Bicicletas</h2><p class="muted">Gerencie seus ciclos e alertas.</p></div>
+      </div>
+      <div id="lista-bikes" class="stack"></div>
+      <button class="btn btn-outline" id="btn-nova-bike" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Cadastrar bicicleta</button>
+      <p class="chip chip-info"><svg class="ico c-blue" aria-hidden="true"><use href="#i-info"/></svg><span>O alerta ajuda a comunidade<br>a identificar e proteger sua bicicleta.</span></p>
+    </div>
+  </section>
+
+  <!-- ================= Cadastro de bicicleta (RF03) ================= -->
+  <section class="view" data-view="cadastrar" aria-labelledby="cad-title" hidden>
+    <header class="topbar"><button class="icon-btn" data-nav="#/area" aria-label="Voltar"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button><h1 id="cad-title">Cadastrar Bicicleta</h1><span class="icon-btn ghost"></span></header>
+    <div class="panel">
+      <form id="form-bike" class="card" novalidate>
+        <label for="b-chassi">Número de série do quadro (chassi)</label>
+        <input id="b-chassi" type="text" autocomplete="off" autocapitalize="characters" required maxlength="40" aria-describedby="b-dica" placeholder="Ex.: BK123456789">
+        <p id="b-dica" class="hint">Gravado na parte inferior do quadro, junto ao movimento central. Só letras e números.</p>
+        <label for="b-marca">Marca</label><input id="b-marca" type="text" required maxlength="60" placeholder="Ex.: Caloi">
+        <label for="b-modelo">Modelo</label><input id="b-modelo" type="text" required maxlength="60" placeholder="Ex.: Elite">
+        <label for="b-cor">Cor</label><input id="b-cor" type="text" required maxlength="40" placeholder="Ex.: Preta">
+        <label for="b-detalhes">Detalhes visuais <span class="opt">(opcional)</span></label>
+        <textarea id="b-detalhes" rows="2" maxlength="300" placeholder="Ex.: Cesto na frente, adesivo no paralama"></textarea>
+        <label class="file-btn" for="b-foto"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg><span id="b-foto-nome">Adicionar foto (opcional)</span></label>
+        <input id="b-foto" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+        <p class="error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Salvar bicicleta</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= TELA 3 — Resultado da consulta ================= -->
+  <section class="view" data-view="resultado" aria-labelledby="res-title" hidden>
+    <header class="topbar"><button class="icon-btn" data-nav="#/" aria-label="Nova consulta"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button><h1 id="res-title">Resultado da Consulta</h1><button class="icon-btn" id="btn-compartilhar" aria-label="Compartilhar consulta"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg></button></header>
+    <div class="panel" id="resultado" aria-live="polite"></div>
+  </section>
+
+  <!-- ================= Histórico (RF07) ================= -->
+  <section class="view" data-view="historico" aria-labelledby="hist-title" hidden>
+    <header class="topbar"><button class="icon-btn" data-nav="#/area" aria-label="Voltar"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button><h1 id="hist-title">Histórico</h1><span class="icon-btn ghost"></span></header>
+    <div class="panel"><div id="lista-historico" class="stack"></div></div>
+  </section>
+
+  <!-- Navegação inferior -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Navegação principal" hidden>
+    <a href="#/" data-tab="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Início</span></a>
+    <a href="#/area" data-tab="area"><svg class="bike-ico" aria-hidden="true"><use href="#i-bike"/></svg><span>Minhas Bicicletas</span></a>
+    <a href="#/historico" data-tab="historico"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Histórico</span></a>
+  </nav>
+
+  <dialog id="dlg" class="sheet" aria-labelledby="dlg-title"><form method="dialog" id="dlg-form" novalidate></form></dialog>
+</div>
+
+<script src="/static/js/app.js" defer></script>
+</body>
+</html>
