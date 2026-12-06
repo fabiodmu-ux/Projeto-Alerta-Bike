@@ -1,381 +1,113 @@
-# 🏗️ Arquitetura do Sistema - Alerta Bike + Bike Segura
+# Arquitetura
 
-## Visão Geral
+O Alerta Bike segue o modelo **cliente-servidor em três camadas**, entregue por um único processo Python.
 
-O sistema é dividido em **3 camadas principais**:
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│              1. CAMADA DE APRESENTAÇÃO                      │
-│                  (Frontend - Alerta Bike)                   │
-│                                                             │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │ HTML5 | CSS3 | JavaScript | Geolocation API          │  │
-│  └──────────────────────────────────────────────────────┘  │
-└────────────────────────┬────────────────────────────────────┘
-                         │ REST API / WebSockets
-                         │ (HTTPS + WSS)
-┌────────────────────────▼────────────────────────────────────┐
-│              2. CAMADA DE NEGÓCIOS                          │
-│                (Backend - Bike Segura API)                  │
-│                                                             │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
-│  │  Controllers │  │   Services   │  │  Middleware  │     │
-│  └──────────────┘  └──────────────┘  └──────────────┘     │
-│                                                             │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │          Router & Request Handler                    │  │
-│  └──────────────────────────────────────────────────────┘  │
-└────────┬─────────────────────────────────┬──────────────────┘
-         │                                 │
-    ┌────▼──────────────┐         ┌────────▼──────────────┐
-    │  3a. PERSISTÊNCIA │         │  3b. SERVIÇOS EXT.    │
-    │   (Base de Dados)  │         │   (Gov.br, Email)     │
-    │                    │         │                       │
-    │ ┌────────────────┐ │         │ ┌──────────────────┐  │
-    │ │  PostgreSQL    │ │         │ │ Gov.br OAuth 2.0 │  │
-    │ │  (Bicycles DB) │ │         │ │ (Autenticação)   │  │
-    │ │                │ │         │ └──────────────────┘  │
-    │ │ • Users        │ │         │                       │
-    │ │ • Bikes        │ │         │ ┌──────────────────┐  │
-    │ │ • Alerts       │ │         │ │ Email/SMS        │  │
-    │ │ • Locations    │ │         │ │ (Notificações)   │  │
-    │ │ • Evidence     │ │         │ └──────────────────┘  │
-    │ └────────────────┘ │         │                       │
-    │                    │         │ ┌──────────────────┐  │
-    │ ┌────────────────┐ │         │ │ Google Maps API  │  │
-    │ │ Redis Cache    │ │         │ │ (Geolocalização) │  │
-    │ │ (Performance)  │ │         │ └──────────────────┘  │
-    │ └────────────────┘ │         │                       │
-    └────────────────────┘         └───────────────────────┘
+```mermaid
+flowchart LR
+  subgraph Apresentacao["1. Apresentação (frontend/)"]
+    UI["HTML5 + CSS3 + JS ES6+\nmobile-first, sem frameworks"]
+  end
+  subgraph Negocio["2. Negócio (backend/app/)"]
+    R["Routers FastAPI\npublico · auth · proprietario"]
+    V["Schemas Pydantic\nvalidação e whitelist LGPD"]
+    S["security.py\nbcrypt · JWT · rate limit"]
+  end
+  subgraph Dados["3. Persistência"]
+    DB[("SQLite\nUsuario · Bicicleta · Alerta · Avistamento")]
+    F[["uploads/\nfotos validadas"]]
+  end
+  UI -- "REST/JSON + multipart (HTTP)" --> R
+  R --> V
+  R --> S
+  R --> DB
+  R --> F
 ```
 
----
-
-## 1️⃣ Camada de Apresentação (Frontend)
-
-### Tecnologias
-- **HTML5** - Semântica e estrutura
-- **CSS3** - Estilização responsiva (Flexbox, Grid)
-- **JavaScript (Vanilla)** - Interatividade sem frameworks
-- **Geolocation API** - Captura de coordenadas GPS
-- **Service Workers** - Funcionamento offline
-
-### Componentes Principais
-
-#### 1.1 Página de Registro Preventivo (`registration.html`)
-```
-┌─────────────────────────────────────┐
-│        REGISTRO DE BICICLETA        │
-├─────────────────────────────────────┤
-│                                     │
-│  [Form]                             │
-│  - Nome da bicicleta                │
-│  - Marca/Modelo                     │
-│  - Número do Chassi (com tooltip)   │
-│  - Foto (upload)                    │
-│  - Localização (auto-preenchida)    │
-│                                     │
-│  [SALVAR]                           │
-└─────────────────────────────────────┘
-```
-
-#### 1.2 Botão de Emergência (`emergency.html`)
-```
-┌─────────────────────────────────────┐
-│                                     │
-│                                     │
-│         ┌──────────────┐            │
-│         │              │            │
-│         │  🚨 ALERTA!  │            │
-│         │   PRESSIONE  │            │
-│         │              │            │
-│         └──────────────┘            │
-│                                     │
-│  Status: ✓ Localizado                │
-│  Coordenadas: -23.5505, -46.6333    │
-│                                     │
-└─────────────────────────────────────┘
-```
-
-#### 1.3 Consulta de Procedência (`lookup.html`)
-```
-┌─────────────────────────────────────┐
-│   VERIFICAR PROCEDÊNCIA DA BIKE      │
-├─────────────────────────────────────┤
-│                                     │
-│  [Campo de entrada: Número Chassi]  │
-│                                     │
-│  Status:                            │
-│  ✓ Bicicleta registrada             │
-│  ✓ Proprietário validado            │
-│  ✓ Sem alertas de roubo             │
-│                                     │
-└─────────────────────────────────────┘
-```
-
-### Fluxo de Interação
+## Estrutura de pastas
 
 ```
-Usuario
-   │
-   ├─→ Autenticação (Gov.br)
-   │      │
-   │      └─→ Token JWT armazenado (localStorage)
-   │
-   ├─→ Registro Preventivo
-   │      │
-   │      └─→ POST /api/bikes
-   │           │
-   │           └─→ Backend valida e armazena
-   │
-   ├─→ Ativação Alerta de Emergência
-   │      │
-   │      ├─→ Captura geolocalização (GPS)
-   │      │
-   │      └─→ POST /api/alerts (com coordenadas)
-   │           │
-   │           └─→ Backend notifica comunidade
-   │               (WebSocket broadcast)
-   │
-   └─→ Consulta Procedência
-          │
-          └─→ GET /api/bikes/:chassi
-              │
-              └─→ Backend retorna status
+backend/
+  app/
+    main.py            # app FastAPI, cabeçalhos de segurança (CSP), entrega do frontend
+    config.py          # variáveis de ambiente
+    database.py        # engine SQLite (WAL, chaves estrangeiras ativas)
+    models.py          # entidades SQLAlchemy
+    schemas.py         # contratos de entrada/saída e normalização do chassi
+    security.py        # hash de senha, JWT, limitação de tentativas
+    uploads.py         # upload com checagem da assinatura real do arquivo
+    routers/
+      publico.py       # consulta Zero-Login e avistamento anônimo
+      auth.py          # cadastro e login
+      proprietario.py  # bicicletas, alertas e histórico (autenticado)
+  tests/               # pytest
+frontend/
+  index.html  css/app.css  js/app.js
+docs/evidencias/       # capturas do MVP e relatório de acessibilidade
 ```
 
----
+## Modelo de dados
 
-## 2️⃣ Camada de Negócios (Backend API)
-
-### Arquitetura em Camadas
-
-```
-┌─────────────────────────────────────────────┐
-│       ROTEADOR (express.Router)             │
-├─────────────────────────────────────────────┤
-│                                             │
-│  GET    /api/auth/login                     │
-│  POST   /api/bikes                          │
-│  GET    /api/bikes/:id                      │
-│  DELETE /api/bikes/:id                      │
-│  POST   /api/alerts                         │
-│  GET    /api/alerts/:id                     │
-│                                             │
-├─────────────────────────────────────────────┤
-│       MIDDLEWARE (Auth, Validation)         │
-├─────────────────────────────────────────────┤
-│                                             │
-│  ├─ authenticateToken()                     │
-│  ├─ validateInput()                         │
-│  ├─ errorHandler()                          │
-│  └─ logRequests()                           │
-│                                             │
-├─────────────────────────────────────────────┤
-│         CONTROLADORES (Controllers)         │
-├─────────────────────────────────────────────┤
-│                                             │
-│  ├─ AuthController                          │
-│  ├─ BikeController                          │
-│  ├─ AlertController                         │
-│  └─ UserController                          │
-│                                             │
-├─────────────────────────────────────────────┤
-│           SERVIÇOS (Services)               │
-├─────────────────────────────────────────────┤
-│                                             │
-│  ├─ AuthService                             │
-│  ├─ BikeService                             │
-│  ├─ AlertService                            │
-│  ├─ GovBrService                            │
-│  ├─ NotificationService                     │
-│  └─ GeolocationService                      │
-│                                             │
-├─────────────────────────────────────────────┤
-│          MODELOS (Data Models)              │
-├─────────────────────────────────────────────┤
-│                                             │
-│  ├─ User (Mongoose/Sequelize)               │
-│  ├─ Bike                                    │
-│  ├─ Alert                                   │
-│  ├─ Location                                │
-│  └─ Evidence                                │
-│                                             │
-└─────────────────────────────────────────────┘
+```mermaid
+erDiagram
+  USUARIO ||--o{ BICICLETA : possui
+  BICICLETA ||--o{ ALERTA : tem
+  ALERTA ||--o{ AVISTAMENTO : recebe
+  USUARIO { int id PK
+            string nome
+            string email UK
+            string senha_hash }
+  BICICLETA { int id PK
+              string numero_quadro UK
+              string marca
+              string modelo
+              string cor
+              string status "REGULAR | ALERTA_ATIVO" }
+  ALERTA { int id PK
+           bool ativo
+           string bairro
+           float latitude "opcional"
+           float longitude "opcional"
+           datetime criado_em
+           datetime encerrado_em }
+  AVISTAMENTO { int id PK
+                string observacao
+                string local_referencia
+                string foto_url
+                datetime criado_em }
 ```
 
-### Fluxo de Dados Completo
+Decisões do modelo:
 
-```
-Frontend          Backend          Database
-   │                 │                 │
-   ├─POST /api/bikes─→│                 │
-   │                 ├─Validate────────→│
-   │                 ├─Check Gov.br────→│Gov.br
-   │                 ├─Save user data──→│
-   │                 ├─Encrypt chassi──→│
-   │                 ←─JSON response─────│
-   ├─Response────────←│                 │
-   │
-   │                                   
-   ├─POST /api/alerts─→│                 │
-   │ (Emergency)      ├─Get location───→│Geolocation
-   │                 ├─Create alert───→│
-   │                 ├─Query nearby───→│
-   │                 ├─Send notif───→│Email/SMS
-   │                 ├─Broadcast WS───→│
-   │                 ←─Confirm────────│
-   ├─Real-time upd─←│                 │
-```
+- `numero_quadro` é **único** e armazenado normalizado (maiúsculas, sem espaços), o que impede duplicidade por formatação.
+- Encerrar um alerta **não apaga nada**: marca `ativo = false` e grava `encerrado_em`, preservando o histórico (RF05/RF07).
+- `Avistamento` não tem nenhuma coluna sobre quem enviou (privacidade desde a concepção).
 
----
+## Segurança (OWASP) e LGPD
 
-## 3️⃣ Camada de Persistência e Serviços Externos
+| Risco | Medida | Onde |
+|---|---|---|
+| A01 Controle de acesso (IDOR) | Toda rota `/api/me/*` confere se a bicicleta pertence ao usuário do token; bicicleta alheia responde 404 | `proprietario._bike_do_dono` |
+| A02 Falhas criptográficas | bcrypt custo 12; JWT HS256 com expiração de 60 min; `SECRET_KEY` por ambiente | `security.py`, `config.py` |
+| A03 Injeção | ORM com parâmetros; chassi validado por regex `^[A-Z0-9]{4,30}$` | `schemas.py`, `publico.py` |
+| A03 XSS | Texto livre rejeita `<` e `>`; o front usa `textContent` (nunca HTML); CSP `script-src 'self'` | `schemas.py`, `app.js`, `main.py` |
+| A07 Autenticação | Limite de 5 falhas/min por IP e por e-mail; mensagem de erro genérica; tempo de resposta equalizado | `security.py`, `auth.py` |
+| Upload | Limite de 2 MB, assinatura JPEG/PNG/WebP, nome aleatório | `uploads.py` |
+| LGPD | A consulta pública monta a resposta campo a campo (marca, modelo, cor, detalhes, foto, situação); sem dados do dono e sem coordenadas | `publico.consultar` |
 
-### Base de Dados (PostgreSQL)
+## Acessibilidade (RNF04 — WCAG 2.1 AA)
 
-#### Schema Principal
+Conexão com o ODS 11/Meta 11.2: o sistema é usado na rua, sob sol forte, com uma mão e sob estresse pós-furto. Por isso:
 
-```sql
--- Usuários
-CREATE TABLE users (
-  id UUID PRIMARY KEY,
-  gov_br_id VARCHAR UNIQUE NOT NULL,
-  email VARCHAR UNIQUE NOT NULL,
-  name VARCHAR NOT NULL,
-  phone VARCHAR,
-  cpf_hash VARCHAR UNIQUE,
-  photo_url TEXT,
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
-);
+1. Contraste ≥ 4,5:1 em textos e ≥ 3:1 em bordas e ícones;
+2. Alvos de toque ≥ 48 × 48 px com 8 px de espaçamento;
+3. Situação indicada por **cor + ícone + texto**: `REGULAR` (escudo verificado) e `ALERTA ATIVO` (triângulo), legível também em escala de cinza ([captura](docs/evidencias/04-acessibilidade-escala-de-cinza.png));
+4. Rótulos associados a cada campo, foco visível, `aria-live="polite"` no resultado, `alt` nas fotos e mensagens que dizem causa e correção.
 
--- Bicicletas
-CREATE TABLE bikes (
-  id UUID PRIMARY KEY,
-  user_id UUID REFERENCES users(id),
-  name VARCHAR NOT NULL,
-  brand VARCHAR NOT NULL,
-  model VARCHAR NOT NULL,
-  chassi VARCHAR UNIQUE NOT NULL,
-  color VARCHAR,
-  photo_url TEXT,
-  registered_at TIMESTAMP DEFAULT NOW(),
-  status ENUM('active', 'stolen', 'recovered') DEFAULT 'active'
-);
+Verificação: auditoria axe-core com 0 violações em 360 px ([relatório](docs/evidencias/relatorio-axe.json)).
 
--- Alertas
-CREATE TABLE alerts (
-  id UUID PRIMARY KEY,
-  bike_id UUID REFERENCES bikes(id),
-  alert_type ENUM('theft', 'missing') NOT NULL,
-  location POINT NOT NULL,
-  latitude FLOAT,
-  longitude FLOAT,
-  description TEXT,
-  evidence_photos TEXT[],
-  created_at TIMESTAMP DEFAULT NOW(),
-  status ENUM('active', 'resolved', 'cancelled') DEFAULT 'active'
-);
+## Decisões e limites do MVP
 
--- Histórico de Localizações
-CREATE TABLE locations (
-  id UUID PRIMARY KEY,
-  bike_id UUID REFERENCES bikes(id),
-  latitude FLOAT NOT NULL,
-  longitude FLOAT NOT NULL,
-  accuracy FLOAT,
-  recorded_at TIMESTAMP DEFAULT NOW()
-);
-```
-
-### Serviços Externos
-
-#### Gov.br Integration
-```javascript
-class GovBrService {
-  async authenticate(code: string): Promise<Token>
-  async validateCPF(cpf: string): Promise<boolean>
-  async getCitizenData(cpf: string): Promise<CitizenData>
-}
-```
-
-#### Notificações
-```javascript
-class NotificationService {
-  async sendEmail(to: string, subject: string, body: string): Promise<void>
-  async sendSMS(phone: string, message: string): Promise<void>
-  async broadcastWebSocket(room: string, event: string, data: any): Promise<void>
-}
-```
-
----
-
-## 🔐 Segurança
-
-### Autenticação
-- **OAuth 2.0 via Gov.br** - Padrão de segurança governamental
-- **JWT (Access + Refresh tokens)** - Stateless sessions
-- **HTTPS/TLS** - Criptografia em trânsito
-- **bcrypt** - Hashing de senhas sensíveis
-
-### Proteção de Dados
-- **Encryption at Rest** - AES-256 para dados sensíveis
-- **Rate Limiting** - Proteção contra DDoS
-- **CORS** - Controle de origem
-- **SQL Injection Prevention** - Parameterized queries
-
----
-
-## 📊 Fluxo de Dados Detalhado
-
-### Cenário 1: Registro Preventivo
-
-```
-1. Usuário acessa frontend → /register
-2. Frontend valida JWT
-3. Usuário preenche dados e clica "SALVAR"
-4. Frontend faz POST /api/bikes
-5. Backend:
-   - Valida entrada
-   - Criptografa chassi
-   - Salva em PostgreSQL
-   - Atualiza cache Redis
-6. Resposta retorna ao frontend com ID da bicicleta
-```
-
-### Cenário 2: Alerta de Emergência
-
-```
-1. Usuário pressiona botão 🚨
-2. Frontend captura geolocalização (GPS)
-3. Frontend envia POST /api/alerts
-4. Backend:
-   - Valida autenticação
-   - Salva alerta em PostgreSQL
-   - Encontra usuários próximos
-   - Envia notificações (Email/SMS)
-   - Faz broadcast via WebSocket
-5. Usuários próximos recebem alerta em tempo real
-```
-
----
-
-## 🚀 Deployment e Escalabilidade
-
-### Ambiente de Desenvolvimento
-```bash
-docker-compose up
-```
-
-### Ambiente de Produção (Kubernetes)
-- Frontend: Nginx (CDN + Static)
-- Backend: Node.js (replicas: 3)
-- Database: PostgreSQL (replicated)
-- Cache: Redis (Sentinel HA)
-- Load Balancer: NGINX/HAProxy
-
----
-
-**Desenvolvido com ❤️ para a segurança de ciclistas no Brasil**
+- **SQLite** em vez de PostgreSQL: zero configuração e suficiente para o volume do MVP. A troca exige só alterar `DATABASE_URL` (SQLAlchemy).
+- **Sem Bootstrap/CDN**: CSS e JS próprios (cerca de 36 KB no total, sem compressão), o que reduz o tempo de carregamento (RNF03) e permite uma CSP restritiva.
+- **Limite de tentativas em memória**: vale para um único servidor; com várias instâncias, use Redis.
+- **Fora do MVP**: card gráfico compartilhável (RF08), notificações por e-mail/SMS, login Gov.br e mapa. As coordenadas já são gravadas para uso futuro.
