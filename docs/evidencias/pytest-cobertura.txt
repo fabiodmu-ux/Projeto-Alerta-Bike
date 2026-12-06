@@ -1,47 +1,54 @@
-============================= test session starts ==============================
-platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\User\Documents\F�bio\Projeto\projeto-alerta-bike\projeto-alerta-bike\.venv\Scripts\python.exe
 cachedir: .pytest_cache
-rootdir: /home/claude/fabiodmu-ux/projeto-alerta-bike/backend
-plugins: platformdirs-4.13.5, anyio-4.15.1, cov-7.1.0
-collecting ... collected 18 items
+rootdir: C:\Users\User\Documents\F�bio\Projeto\projeto-alerta-bike\projeto-alerta-bike\backend
+plugins: anyio-4.16.0, platformdirs-4.14.9, cov-7.1.0
+collecting ... collected 19 items
 
 tests/test_alerta_bike.py::test_consulta_publica_sem_login_nao_vaza_dados_do_dono PASSED [  5%]
-tests/test_alerta_bike.py::test_consulta_chassi_inexistente_404 PASSED   [ 11%]
-tests/test_alerta_bike.py::test_normalizacao_e_unicidade_do_chassi PASSED [ 16%]
-tests/test_alerta_bike.py::test_injecao_sql_no_chassi_e_rejeitada PASSED [ 22%]
-tests/test_alerta_bike.py::test_xss_armazenado_e_rejeitado PASSED        [ 27%]
-tests/test_alerta_bike.py::test_cabecalhos_de_seguranca PASSED           [ 33%]
-tests/test_alerta_bike.py::test_senha_armazenada_como_bcrypt_custo_12 PASSED [ 38%]
-tests/test_alerta_bike.py::test_politica_de_senha_e_email_duplicado PASSED [ 44%]
-tests/test_alerta_bike.py::test_login_mensagem_generica_e_rate_limit PASSED [ 50%]
-tests/test_alerta_bike.py::test_rotas_protegidas_exigem_token PASSED     [ 55%]
-tests/test_alerta_bike.py::test_ciclo_completo_alerta_avistamento_historico PASSED [ 61%]
-tests/test_alerta_bike.py::test_idor_nao_permite_mexer_em_bike_alheia PASSED [ 66%]
-tests/test_alerta_bike.py::test_desempenho_consulta_local PASSED         [ 72%]
-tests/test_alerta_bike.py::test_alerta_com_geolocalizacao_visivel_so_ao_dono PASSED [ 77%]
-tests/test_alerta_bike.py::test_geolocalizacao_invalida_e_rejeitada PASSED [ 83%]
-tests/test_alerta_bike.py::test_foto_do_proprietario_e_limite_de_tamanho PASSED [ 88%]
-tests/test_alerta_bike.py::test_encerrar_sem_alerta_e_chassi_invalido_no_cadastro PASSED [ 94%]
-tests/test_alerta_bike.py::test_mensagem_de_validacao_orientativa PASSED [100%]
+tests/test_alerta_bike.py::test_consulta_chassi_inexistente_404 PASSED   [ 10%]
+tests/test_alerta_bike.py::test_normalizacao_e_unicidade_do_chassi PASSED [ 15%]
+tests/test_alerta_bike.py::test_injecao_sql_no_chassi_e_rejeitada PASSED [ 21%]
+tests/test_alerta_bike.py::test_xss_armazenado_e_rejeitado PASSED        [ 26%]
+tests/test_alerta_bike.py::test_cabecalhos_de_seguranca PASSED           [ 31%]
+tests/test_alerta_bike.py::test_senha_armazenada_como_bcrypt_custo_12 PASSED [ 36%]
+tests/test_alerta_bike.py::test_politica_de_senha_e_email_duplicado PASSED [ 42%]
+tests/test_alerta_bike.py::test_login_mensagem_generica_e_rate_limit PASSED [ 47%]
+tests/test_alerta_bike.py::test_rotas_protegidas_exigem_token PASSED     [ 52%]
+tests/test_alerta_bike.py::test_ciclo_completo_alerta_avistamento_historico PASSED [ 57%]
+tests/test_alerta_bike.py::test_idor_nao_permite_mexer_em_bike_alheia PASSED [ 63%]
+tests/test_alerta_bike.py::test_desempenho_consulta_local PASSED         [ 68%]
+tests/test_alerta_bike.py::test_alerta_com_geolocalizacao_visivel_so_ao_dono PASSED [ 73%]
+tests/test_alerta_bike.py::test_geolocalizacao_invalida_e_rejeitada PASSED [ 78%]
+tests/test_alerta_bike.py::test_foto_do_proprietario_e_limite_de_tamanho PASSED [ 84%]
+tests/test_alerta_bike.py::test_encerrar_sem_alerta_e_chassi_invalido_no_cadastro PASSED [ 89%]
+tests/test_alerta_bike.py::test_mensagem_de_validacao_orientativa PASSED [ 94%]
+tests/test_database.py::test_registro_com_sqlite_em_memoria_compartilha_banco_com_worker PASSED [100%]
 
-================================ tests coverage ================================
-_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+============================== warnings summary ===============================
+..\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\User\Documents\F�bio\Projeto\projeto-alerta-bike\projeto-alerta-bike\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
 
 Name                          Stmts   Miss  Cover   Missing
 -----------------------------------------------------------
-app/__init__.py                   0      0   100%
-app/config.py                    15      0   100%
-app/database.py                  20      0   100%
-app/main.py                      52      2    96%   29, 70
-app/models.py                    53      0   100%
-app/routers/__init__.py           0      0   100%
-app/routers/auth.py              30      3    90%   24-26
-app/routers/proprietario.py      77      3    96%   54-56
-app/routers/publico.py           37      1    97%   55
-app/schemas.py                  138      2    99%   20, 42
-app/security.py                  49      1    98%   50
-app/uploads.py                   26      3    88%   19, 25, 30
+app\__init__.py                   0      0   100%
+app\config.py                    15      0   100%
+app\database.py                  29      0   100%
+app\main.py                      52      2    96%   29, 70
+app\models.py                    53      0   100%
+app\routers\__init__.py           0      0   100%
+app\routers\auth.py              30      3    90%   24-26
+app\routers\proprietario.py      77      3    96%   54-56
+app\routers\publico.py           37      1    97%   55
+app\schemas.py                  138      2    99%   20, 42
+app\security.py                  49      1    98%   50
+app\uploads.py                   26      3    88%   19, 25, 30
 -----------------------------------------------------------
-TOTAL                           497     15    97%
-Required test coverage of 80% reached. Total coverage: 96.98%
-============================== 18 passed in 6.76s ==============================
+TOTAL                           506     15    97%
+Required test coverage of 80% reached. Total coverage: 97.04%
+======================== 19 passed, 1 warning in 4.57s ========================
