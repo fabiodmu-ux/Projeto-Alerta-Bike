@@ -15,3 +15,4 @@ backend/*.db
 backend/*.db-*
 backend/uploads/
 .env
+.venv/

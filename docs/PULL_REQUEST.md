@@ -5,7 +5,8 @@
 - Remove o esqueleto Node/Express incompleto (importava rotas inexistentes) e o placeholder `frontend` de 84 bytes.
 - Adiciona o back-end FastAPI (RF01–RF07) e a interface mobile-first com as três telas do protótipo.
 - Adiciona geolocalização opcional nos alertas, visível só ao proprietário.
-- Adiciona 18 testes (cobertura de 97%) e um CI que roda testes, `pip-audit` e verificações do frontend.
+- Compartilha a conexão SQLite em memória entre threads do FastAPI e orienta o proprietário sobre o registro do BO no fluxo de alerta.
+- Adiciona 19 testes (cobertura de 97%) e um CI que roda testes, `pip-audit` e verificações do frontend.
 - Reescreve a documentação, que descrevia outro sistema.
 
 ## Como testar

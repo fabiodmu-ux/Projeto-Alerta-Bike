@@ -1,11 +1,23 @@
 """Camada de persistência: SQLite embarcado, WAL e chaves estrangeiras ativas."""
 from sqlalchemy import create_engine, event
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from .config import DATABASE_URL
 
-_connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, connect_args=_connect_args)
+
+def _create_engine(database_url: str):
+    url = make_url(database_url)
+    options = {}
+    if url.get_backend_name() == "sqlite":
+        options["connect_args"] = {"check_same_thread": False}
+        if url.database in (None, "", ":memory:"):
+            options["poolclass"] = StaticPool
+    return create_engine(database_url, **options)
+
+
+engine = _create_engine(DATABASE_URL)
 
 
 @event.listens_for(engine, "connect")

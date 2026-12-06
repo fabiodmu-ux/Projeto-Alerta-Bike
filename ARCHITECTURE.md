@@ -108,6 +108,7 @@ Verificação: auditoria axe-core com 0 violações em 360 px ([relatório](docs
 ## Decisões e limites do MVP
 
 - **SQLite** em vez de PostgreSQL: zero configuração e suficiente para o volume do MVP. A troca exige só alterar `DATABASE_URL` (SQLAlchemy).
+- **SQLite em memória:** usa `StaticPool` para compartilhar a conexão entre as threads do FastAPI; sem isso, a inicialização e as requisições podem acessar bancos distintos. Esse modo é efêmero e não substitui o SQLite em arquivo para persistência.
 - **Sem Bootstrap/CDN**: CSS e JS próprios (cerca de 36 KB no total, sem compressão), o que reduz o tempo de carregamento (RNF03) e permite uma CSP restritiva.
 - **Limite de tentativas em memória**: vale para um único servidor; com várias instâncias, use Redis.
 - **Fora do MVP**: card gráfico compartilhável (RF08), notificações por e-mail/SMS, login Gov.br e mapa. As coordenadas já são gravadas para uso futuro.

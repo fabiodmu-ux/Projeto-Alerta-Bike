@@ -143,13 +143,14 @@
   }
 
   // ---------- Diálogo (bottom sheet acessível) ----------
-  function sheet({ titulo, intro, campos = [], confirmar, perigo = false, cancelar = "Cancelar", geolocalizacao = false }) {
+  function sheet({ titulo, intro, orientacao, campos = [], confirmar, perigo = false, cancelar = "Cancelar", geolocalizacao = false }) {
     return new Promise((resolve) => {
       const dlg = $("#dlg");
       const form = clear($("#dlg-form"));
       dlg.setAttribute("aria-labelledby", "dlg-title");
       form.append(el("h2", { id: "dlg-title", text: titulo }));
       if (intro) form.append(el("p", { class: "muted", text: intro }));
+      if (orientacao) form.append(orientacao);
       campos.forEach((c) => {
         form.append(el("label", { for: "dlg-" + c.id }, c.rotulo, c.opcional ? el("span", { class: "opt" }, " (opcional)") : null));
         form.append(c.longo
@@ -341,9 +342,18 @@
   }
 
   async function acionarAlerta(b) {
+    const orientacaoBO = el("p", { class: "hint" },
+      "Este alerta não substitui o Boletim de Ocorrência. Registre o BO pela ",
+      el("a", {
+        href: "https://delegaciavirtual.sc.gov.br/",
+        target: "_blank",
+        rel: "noopener noreferrer",
+      }, "Delegacia Virtual de SC"),
+      " ou em uma delegacia.");
     const v = await sheet({
       titulo: "Acionar alerta de furto",
       intro: "O alerta aparece na consulta pública na mesma hora e ajuda a comunidade a localizar sua bicicleta.",
+      orientacao: orientacaoBO,
       geolocalizacao: true,
       campos: [
         { id: "bairro", rotulo: "Bairro da Ocorrência", obrigatorio: true, min: 2, max: 80, dica: "Ex.: Fazenda" },
