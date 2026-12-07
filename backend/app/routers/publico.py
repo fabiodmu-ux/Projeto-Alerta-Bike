@@ -62,3 +62,51 @@ async def registrar_avistamento(
                        local_referencia=(local_referencia or "").strip() or None, foto_url=foto_url))
     db.commit()
     return {"mensagem": "Avistamento registrado com sucesso em Itajaí"}
+@router.post("/denuncia", status_code=201)
+async def registrar_denuncia(
+    numero_quadro: str = Form(...),
+    tipo: str = Form(...),  # FURTO ou ROUBO
+    marca: str = Form(default="", max_length=60),
+    modelo: str = Form(default="", max_length=60),
+    cor: str = Form(default="", max_length=40),
+    bairro: str = Form(default="", max_length=120),
+    detalhes_visuais: str | None = Form(default=None, max_length=300),
+    contato: str | None = Form(default=None, max_length=120),
+    foto: UploadFile | None = File(default=None),
+    db: Session = Depends(get_db),
+):
+    chassi = chassi_valido(numero_quadro)
+    tipo_norm = tipo.strip().upper()
+    if tipo_norm not in ("FURTO", "ROUBO"):
+        raise HTTPException(422, "Tipo deve ser FURTO ou ROUBO.")
+
+    # 1. Bike já existe? Se não, cria como ALERTA
+    bike = db.scalars(select(Bicicleta).where(Bicicleta.numero_quadro == chassi)).first()
+    if bike is None:
+        foto_url = await salvar_foto(foto)
+        bike = Bicicleta(
+            numero_quadro=chassi,
+            marca=marca.strip() or "Não informada",
+            modelo=modelo.strip() or "Não informado",
+            cor=cor.strip() or "Não informada",
+            detalhes_visuais=(detalhes_visuais or "").strip() or None,
+            foto_url=foto_url,
+            status=STATUS_ALERTA,
+        )
+        db.add(bike)
+        db.flush()
+    else:
+        if _alerta_aberto(db, bike.id):
+            raise HTTPException(409, "Esta bicicleta já possui um alerta ativo.")
+        bike.status = STATUS_ALERTA
+
+    # 2. Cria o alerta
+    db.add(Alerta(
+        bicicleta_id=bike.id,
+        ativo=True,
+        bairro=bairro.strip() or "Itajaí",
+        # salva o tipo + contato dentro da observação do alerta se seu model não tem esses campos:
+        observacao=f"{tipo_norm} | Contato: {contato or 'não informado'} | Detalhes: {detalhes_visuais or ''}".strip(),
+    ))
+    db.commit()
+    return {"mensagem": f"{tipo_norm} registrado! A bike já aparece como ROUBADA na consulta."}
