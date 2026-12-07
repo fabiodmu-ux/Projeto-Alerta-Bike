@@ -1,0 +1,16 @@
+services:
+    - type: web
+    name: alerta-bike-api
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+            - key: PYTHON_VERSION
+        value: 3.12.0
+            - key: DATABASE_URL
+        value: sqlite:///./alerta_bike.db
+            - key: ALLOWED_ORIGINS
+        value: https://fabiodmu-ux.github.io
+            - key: SECRET_KEY
+        sync: false

@@ -1,0 +1,115 @@
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--azul:#0b3d91;--azul2:#1565c0;--vermelho:#d32f2f;--vermelho2:#b71c1c;--cinza:#f2f4f7;--texto:#1a1a1a;--muted:#666;--borda:#e0e0e0;--radius:14px}
+html{font-size:16px}
+body{font-family:Arial,Helvetica,sans-serif;background:#d9dee6;color:var(--texto);line-height:1.5}
+a{color:var(--azul2);text-decoration:none}
+img{max-width:100%;height:auto}
+
+/* CONTAINER ADAPTÁVEL */
+.shell{
+  width:100%;
+  min-height:100dvh;
+  margin:0 auto;
+  background:#fff;
+  position:relative;
+  padding-bottom:78px;
+  display:flex;
+  flex-direction:column;
+}
+.svg-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.view{display:none;width:100%}
+.view.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* TOPO */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--azul);color:#fff;min-height:56px;position:sticky;top:0;z-index:10}
+.topbar h1{font-size:clamp(15px,4vw,19px);flex:1;text-align:center}
+.brand{font-weight:800;letter-spacing:1px;font-size:clamp(15px,4vw,19px)}
+.brand strong{color:#ffcc00}
+.city{font-size:clamp(10px,2.5vw,11px);font-weight:800;background:rgba(255,255,255,.2);padding:4px 8px;border-radius:999px;letter-spacing:1px;white-space:nowrap}
+
+/* CONTEÚDO */
+.home-body{padding:8px 16px 10px;text-align:center;width:100%;max-width:560px;margin:0 auto}
+.hero-bike{font-size:clamp(48px,13vw,64px);line-height:1;margin:0 0 6px}
+h1{font-size:clamp(22px,6vw,30px);line-height:1.25;color:#111}
+h2{font-size:clamp(19px,5vw,24px)}
+.lead{color:var(--muted);font-size:clamp(14px,3.8vw,16px);margin:12px 0 18px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:var(--radius);padding:16px;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.04);width:100%}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+label:first-child{margin-top:0}
+input,textarea{width:100%;padding:13px 12px;border:1.5px solid var(--borda);border-radius:10px;font-size:16px;background:#fff}
+input:focus,textarea:focus{outline:none;border-color:var(--azul2)}
+textarea{resize:vertical;min-height:70px}
+.error{color:var(--vermelho);font-size:13px;font-weight:700;margin:8px 0}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;padding:14px;border-radius:999px;font-weight:800;font-size:clamp(14px,3.8vw,16px);margin-top:14px}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--azul2);color:#fff}
+.btn-secondary{background:#fff;color:var(--azul2);border:2px solid var(--azul2)}
+.btn-danger{background:var(--vermelho);color:#fff}
+.btn-danger:hover{background:var(--vermelho2)}
+.ico{width:20px;height:20px;flex:none}
+.divider{display:flex;align-items:center;gap:10px;color:#999;font-size:13px;margin:18px 0}
+.divider span:first-child,.divider span:last-child{flex:1;height:1px;background:var(--borda)}
+.hint{color:var(--muted);font-size:13px;margin-top:8px}
+.center{text-align:center}
+.skyline{font-size:clamp(32px,9vw,48px);text-align:center;margin:16px 0 0;opacity:.9}
+.panel{padding:16px;width:100%;max-width:560px;margin:0 auto}
+.input-wrap{position:relative}
+.input-wrap .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#888;width:20px;height:20px}
+.input-wrap input{padding-left:40px}
+.file-btn{display:block;text-align:center;background:#eef2ff;color:var(--azul2);border:1.5px dashed var(--azul2);padding:12px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:12px}
+.icon-btn{width:36px;height:36px;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.icon-btn.ghost{background:transparent}
+.icon-btn .ico{width:20px;height:20px}
+.chip{display:flex;gap:8px;background:#e3f2fd;color:#0d47a1;padding:12px;border-radius:10px;font-size:13px;margin-top:14px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.result{margin-top:16px;text-align:left}
+.result-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.result-badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#ffebee;color:#b71c1c}
+.result-date{font-size:12px;color:#888}
+.result h2{font-size:18px;margin-bottom:6px}
+.result p{color:#555;font-size:14px}
+
+/* BARRA INFERIOR - ADAPTA */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:100%;background:var(--azul);display:flex;justify-content:space-around;padding:8px 0 calc(12px + env(safe-area-inset-bottom));z-index:100}
+.nav-item{color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(10px,3vw,12px);font-weight:700;flex:1}
+.nav-item .ico{width:24px;height:24px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 16px;border-radius:999px;font-size:14px;display:none;z-index:200;max-width:90%;text-align:center}
+.toast.show{display:block}
+
+/* ============ TABLET 600px+ ============ */
+@media (min-width:600px){
+  .shell{max-width:560px;box-shadow:0 0 30px rgba(0,0,0,.15)}
+  .bottom-nav{max-width:560px}
+  .home-body,.panel{padding:24px}
+}
+
+/* ============ PC 900px+ ============ */
+@media (min-width:900px){
+  body{background:#cfd6e4}
+  .shell{max-width:900px;min-height:calc(100vh - 32px);margin:16px auto;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+  .bottom-nav{max-width:900px;border-radius:0 0 20px 20px}
+  .home-body,.panel{max-width:680px;padding:32px 24px}
+  .topbar{padding:18px 28px}
+  /* No PC os botões ficam lado a lado */
+  .home-body .btn-secondary{max-width:48%;display:inline-flex;margin-left:4px;margin-right:4px}
+}
+
+/* ============ PC GRANDE 1200px+ ============ */
+@media (min-width:1200px){
+  .shell{max-width:1100px}
+  .bottom-nav{max-width:1100px}
+  .home-body,.panel{max-width:760px}
+}
+
+/* CELULAR PEQUENO */
+@media (max-width:360px){
+  .topbar{padding:12px 10px}
+  .home-body,.panel{padding:14px 12px}
+  .btn{padding:12px}
+  .city{display:none}
+}
+/* CORRIGE BOTÃO CORTADO PELA BARRA */
+.shell{padding-bottom:100px}
+.home-body{padding-bottom:110px}
+.panel{padding-bottom:110px}
