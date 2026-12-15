@@ -235,6 +235,7 @@
       case "cadastrar": return exigirLogin() && telaCadastrar();
       case "historico": return exigirLogin() && telaHistorico();
       case "consulta": return telaResultado(decodeURIComponent(arg));
+      case "denuncia": return telaDenuncia();
       default: return go("#/");
     }
   }
@@ -545,6 +546,61 @@
           el("h3", { class: "bike-meta", text: `Avistamentos (${i.avistamentos.length})` }), avs));
       });
     } catch (e) { clear(lista); if (e.status !== 401) lista.append(el("p", { class: "error", role: "alert", text: e.message })); }
+  }
+
+  // ---------- Denúncia rápida sem conta ----------
+  function telaDenuncia() {
+    exibir("denuncia", null);
+    const f = $("#form-denuncia");
+    if (!f) return;
+    f.reset();
+    $("#d-foto-nome").textContent = "Adicionar foto (opcional)";
+    mostrarErro(f, "");
+  }
+  const dFoto = $("#d-foto");
+  if (dFoto) {
+    dFoto.addEventListener("change", (ev) => {
+      const arq = ev.target.files[0];
+      $("#d-foto-nome").textContent = arq ? arq.name : "Adicionar foto (opcional)";
+    });
+  }
+  const fDenuncia = $("#form-denuncia");
+  if (fDenuncia) {
+    fDenuncia.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const chassi = normalizarChassi($("#d-chassi").value);
+      if (!CHASSI_OK.test(chassi)) return mostrarErro(fDenuncia, MSG_CHASSI);
+      const tipo = $("#d-tipo").value;
+      const bairro = $("#d-bairro").value.trim();
+      if (bairro.length < 2) return mostrarErro(fDenuncia, "Informe o bairro da ocorrência.");
+      const marca = $("#d-marca").value.trim();
+      const modelo = $("#d-modelo").value.trim();
+      const cor = $("#d-cor").value.trim();
+      const detalhes = $("#d-detalhes").value.trim();
+      const contato = $("#d-contato").value.trim();
+      if (/[<>]/.test(bairro + marca + modelo + cor + detalhes + contato))
+        return mostrarErro(fDenuncia, "Não use os caracteres < ou >.");
+      const foto = dFoto && dFoto.files[0];
+      if (foto && foto.size > 2 * 1024 * 1024) return mostrarErro(fDenuncia, "A foto deve ter no máximo 2 MB.");
+      mostrarErro(fDenuncia, "");
+      const fd = new FormData();
+      fd.append("numero_quadro", chassi);
+      fd.append("tipo", tipo);
+      fd.append("bairro", bairro);
+      if (marca) fd.append("marca", marca);
+      if (modelo) fd.append("modelo", modelo);
+      if (cor) fd.append("cor", cor);
+      if (detalhes) fd.append("detalhes_visuais", detalhes);
+      if (contato) fd.append("contato", contato);
+      if (foto) fd.append("foto", foto);
+      await comEspera($("button[type=submit]", fDenuncia), async () => {
+        try {
+          const r = await api("/api/denuncia", { method: "POST", form: fd });
+          toast(r.mensagem || "Alerta registrado com sucesso.");
+          go("#/consulta/" + encodeURIComponent(chassi));
+        } catch (e) { mostrarErro(fDenuncia, e.message); }
+      });
+    });
   }
 
   window.addEventListener("hashchange", route);

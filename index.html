@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2a66">
 <title>Alerta Bike</title>
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="frontend/css/app.css">
 </head>
 <body>
 
@@ -69,14 +69,15 @@
       <div class="divider"><span>ou</span></div>
       <button class="btn btn-outline" id="btn-area" type="button"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Acessar Área do Proprietário</button>
 
+      <div class="home-denuncia">
+        <button class="btn btn-danger" id="btn-denuncia" type="button" data-nav="#/denuncia">
+          <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>Registrar Furto / Roubo sem conta
+        </button>
+        <p class="hint center">Sem cadastro. Leva menos de 1 minuto.</p>
+      </div>
+
       <p class="chip chip-info"><svg class="ico c-green" aria-hidden="true"><use href="#i-shield"/></svg><span>Informação segura e<br>sem necessidade de login<br>para consulta pública.</span></p>
     </div>
-
-    <button class="btn btn-danger" id="btn-denuncia" type="button" onclick="location.hash='#/denuncia'">
-  <svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>
-  Registrar Furto / Roubo sem conta
-</button>
-<p class="hint center">Sem cadastro. Leva menos de 1 minuto.</p>
 
     <svg class="skyline" viewBox="0 0 480 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <g fill="#a9c1ee"><rect x="22" y="40" width="26" height="58"/><rect x="52" y="58" width="22" height="40"/><rect x="78" y="48" width="18" height="50"/><rect x="392" y="52" width="24" height="46"/><rect x="420" y="38" width="28" height="60"/><rect x="452" y="60" width="22" height="38"/></g>
@@ -169,6 +170,41 @@
     <div class="panel"><div id="lista-historico" class="stack"></div></div>
   </section>
 
+  <!-- ================= Denúncia rápida sem conta ================= -->
+  <section class="view" data-view="denuncia" aria-labelledby="den-title" hidden>
+    <header class="topbar"><button class="icon-btn" data-nav="#/" aria-label="Voltar ao início"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></button><h1 id="den-title">Registrar Furto / Roubo</h1><span class="icon-btn ghost"></span></header>
+    <div class="panel">
+      <form id="form-denuncia" class="card" novalidate>
+        <p class="muted">Registre o alerta imediatamente sem precisar criar conta. O chassi aparecerá com alerta ativo na consulta pública.</p>
+        <label for="d-chassi">Número de série do quadro (chassi)</label>
+        <input id="d-chassi" type="text" autocomplete="off" autocapitalize="characters" required maxlength="40" aria-describedby="d-dica" placeholder="Ex.: BK123456789">
+        <p id="d-dica" class="hint">Gravado na parte inferior do quadro, junto ao movimento central. Só letras e números.</p>
+        <label for="d-tipo">Tipo de ocorrência</label>
+        <select id="d-tipo" required>
+          <option value="FURTO">Furto</option>
+          <option value="ROUBO">Roubo</option>
+        </select>
+        <label for="d-bairro">Bairro da ocorrência</label>
+        <input id="d-bairro" type="text" required maxlength="80" placeholder="Ex.: Fazenda">
+        <label for="d-marca">Marca <span class="opt">(opcional)</span></label>
+        <input id="d-marca" type="text" maxlength="60" placeholder="Ex.: Caloi">
+        <label for="d-modelo">Modelo <span class="opt">(opcional)</span></label>
+        <input id="d-modelo" type="text" maxlength="60" placeholder="Ex.: Elite">
+        <label for="d-cor">Cor <span class="opt">(opcional)</span></label>
+        <input id="d-cor" type="text" maxlength="40" placeholder="Ex.: Preta">
+        <label for="d-detalhes">Detalhes visuais / relato <span class="opt">(opcional)</span></label>
+        <textarea id="d-detalhes" rows="2" maxlength="300" placeholder="Ex.: Cesto na frente, adesivo no paralama"></textarea>
+        <label for="d-contato">Contato <span class="opt">(opcional)</span></label>
+        <input id="d-contato" type="text" maxlength="120" placeholder="Ex.: telefone ou e-mail (não aparece na consulta pública)">
+        <label class="file-btn" for="d-foto"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg><span id="d-foto-nome">Adicionar foto (opcional)</span></label>
+        <input id="d-foto" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+        <p class="error" role="alert" hidden></p>
+        <button class="btn btn-danger" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>Registrar Alerta</button>
+      </form>
+      <p class="hint center">Este alerta não substitui o Boletim de Ocorrência na Polícia Civil.</p>
+    </div>
+  </section>
+
   <!-- Navegação inferior -->
   <nav class="bottom-nav" id="bottom-nav" aria-label="Navegação principal" hidden>
     <a href="#/" data-tab="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Início</span></a>
@@ -179,6 +215,6 @@
   <dialog id="dlg" class="sheet" aria-labelledby="dlg-title"><form method="dialog" id="dlg-form" novalidate></form></dialog>
 </div>
 
-<script src="js/app.js" defer></script>
+<script src="frontend/js/app.js" defer></script>
 </body>
 </html>

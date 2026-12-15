@@ -198,3 +198,31 @@ def test_mensagem_de_validacao_orientativa(client):
     r = client.get("/api/consulta/AB")
     assert r.status_code == 422
     assert r.json()["detail"] == "Chassi inválido: informe apenas letras e números sem espaços"
+
+
+def test_assets_estaticos_acessiveis(client):
+    for rota in ("/css/app.css", "/js/app.js", "/static/css/app.css", "/static/js/app.js"):
+        r = client.get(rota)
+        assert r.status_code == 200, rota
+
+
+def test_denuncia_sem_conta_cria_alerta_e_rejeita_duplicidade_e_xss(client):
+    r = client.post("/api/denuncia", data={
+        "numero_quadro": "bk 99887766",
+        "tipo": "FURTO",
+        "marca": "Caloi",
+        "modelo": "Explorer",
+        "cor": "Azul",
+        "bairro": "Centro",
+        "detalhes_visuais": "Bagageiro traseiro",
+    })
+    assert r.status_code == 201
+    pub = client.get("/api/consulta/BK99887766")
+    assert pub.status_code == 200
+    assert pub.json()["status"] == "ALERTA_ATIVO"
+    assert pub.json()["alerta_bairro"] == "Centro"
+    # duplicado com alerta ativo -> 409
+    assert client.post("/api/denuncia", data={"numero_quadro": "BK99887766", "tipo": "ROUBO", "bairro": "Centro"}).status_code == 409
+    # XSS rejeitado -> 422
+    assert client.post("/api/denuncia", data={"numero_quadro": "BK11223344", "tipo": "FURTO", "bairro": "<script>"}).status_code == 422
+

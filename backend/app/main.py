@@ -73,6 +73,8 @@ def saude():
 config.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=config.UPLOAD_DIR), name="uploads")
 app.mount("/static", StaticFiles(directory=config.FRONTEND_DIR), name="static")
+app.mount("/css", StaticFiles(directory=config.FRONTEND_DIR / "css"), name="css")
+app.mount("/js", StaticFiles(directory=config.FRONTEND_DIR / "js"), name="js")
 
 
 @app.get("/", include_in_schema=False)

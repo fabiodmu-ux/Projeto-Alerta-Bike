@@ -54,9 +54,10 @@ h1,h2{margin:0}
 .btn-ghost{background:transparent;color:var(--navy);border-color:transparent;text-decoration:underline}
 label{font-weight:700;color:var(--navy);margin-top:4px}
 .opt{font-weight:400;color:var(--muted)}
-input[type=text],input[type=email],input[type=password],textarea{width:100%;min-height:var(--tap);padding:10px 12px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;min-height:var(--tap);padding:10px 12px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
 input::placeholder,textarea::placeholder{color:#64748b}
-input:focus,textarea:focus{border-color:var(--navy)}
+input:focus,select:focus,textarea:focus{border-color:var(--navy)}
+.home-denuncia{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .file-btn{display:flex;align-items:center;gap:10px;min-height:var(--tap);padding:10px 14px;border:2px dashed #7f93b8;border-radius:12px;background:#f0f5ff;color:var(--navy);cursor:pointer;margin-top:6px}
 .file-btn:focus-within,.file-btn:has(:focus-visible){outline:3px solid #f59e0b}
 

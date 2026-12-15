@@ -79,6 +79,9 @@ async def registrar_denuncia(
     tipo_norm = tipo.strip().upper()
     if tipo_norm not in ("FURTO", "ROUBO"):
         raise HTTPException(422, "Tipo deve ser FURTO ou ROUBO.")
+    for campo in (marca, modelo, cor, bairro, detalhes_visuais, contato):
+        if campo and ("<" in campo or ">" in campo):
+            raise HTTPException(422, "Texto contém caracteres não permitidos (< ou >)")
 
     # 1. Bike já existe? Se não, cria como ALERTA
     bike = db.scalars(select(Bicicleta).where(Bicicleta.numero_quadro == chassi)).first()
@@ -101,12 +104,12 @@ async def registrar_denuncia(
         bike.status = STATUS_ALERTA
 
     # 2. Cria o alerta
+    relato = f"{tipo_norm} | Contato: {(contato or '').strip() or 'não informado'} | Detalhes: {(detalhes_visuais or '').strip()}".strip()
     db.add(Alerta(
         bicicleta_id=bike.id,
         ativo=True,
-        bairro=bairro.strip() or "Itajaí",
-        # salva o tipo + contato dentro da observação do alerta se seu model não tem esses campos:
-        observacao=f"{tipo_norm} | Contato: {contato or 'não informado'} | Detalhes: {detalhes_visuais or ''}".strip(),
+        bairro=(bairro.strip() or "Itajaí")[:80],
+        relato_curto=relato[:300],
     ))
     db.commit()
-    return {"mensagem": f"{tipo_norm} registrado! A bike já aparece como ROUBADA na consulta."}
+    return {"mensagem": f"{tipo_norm} registrado! A bike já aparece com alerta ativo na consulta."}
