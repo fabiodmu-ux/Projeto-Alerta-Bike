@@ -4,9 +4,9 @@ MVP de prevenção a furtos e receptação de bicicletas em **Itajaí/SC**, vinc
 
 Qualquer pessoa consulta a situação de uma bicicleta pelo **número do quadro (chassi)**, sem login. O proprietário cadastra suas bicicletas, aciona e encerra alertas de furto (com geolocalização opcional) e recebe avistamentos anônimos da comunidade.
 
-| Tela 1 — Consulta pública | Tela 2 — Minha Área | Tela 3 — Resultado e avistamento |
-|---|---|---|
-| ![](docs/evidencias/01-tela1-consulta.png) | ![](docs/evidencias/02-tela2-minha-area.png) | ![](docs/evidencias/03b-tela3-resultado-alerta-ativo.png) |
+| Tela 1 — Consulta pública | Tela 2 — Minha Área | Tela 3 — Resultado e avistamento | Tela 4 — Denúncia sem conta |
+|---|---|---|---|
+| ![](docs/evidencias/01-tela1-consulta.png) | ![](docs/evidencias/02-tela2-minha-area.png) | ![](docs/evidencias/03b-tela3-resultado-alerta-ativo.png) | ![](docs/evidencias/07-tela4-denuncia-sem-conta.png) |
 
 ## Stack
 

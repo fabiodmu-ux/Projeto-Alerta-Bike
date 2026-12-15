@@ -1,0 +1,8 @@
+$ node --check frontend/js/app.js
+OK: sintaxe válida
+
+$ grep (código inline / innerHTML)
+OK: sem inline, sem innerHTML
+
+$ pip-audit -r backend/requirements.txt
+No known vulnerabilities found
