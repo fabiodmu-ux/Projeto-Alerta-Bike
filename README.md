@@ -36,6 +36,7 @@ Abra o terminal (Prompt de Comando, PowerShell ou terminal do VS Code) e clone o
 git clone [https://github.com/fabiodmu-ux/alerta-bike.git](https://github.com/fabiodmu-ux/alerta-bike.git)
 cd alerta-bike
 
+https://glorious-happiness-q7gvq9x4v46jfxrg7-4173.app.github.dev/
 ## Atualização do projeto para entrega final
 
 

@@ -1,1 +1,1338 @@
-https://raw.githubusercontent.com/fabiodmu-ux/alertabike/433a30c85e04e140faf899422bca6a0b8fbae8af/index.html
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Alerta Bike</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: app de uma coluna para celular. Cabeçalho com faixa tracejada de ciclovia, conteúdo em cartões, navegação fixa embaixo.
+   Cor de sinalização (amarelo) reservada para a ação principal; azul para ações comuns. */
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --surface2:#F5F7F9; --fg:#0D1824; --muted:#566574; --line:#D3DAE1;
+  --accent:#0A5AA8; --accent-fg:#FFFFFF; --signal:#FFC72C; --signal-fg:#1C1500;
+  --ok:#0F7A49; --ok-bg:#DDF3E7; --warn:#8A4B00; --warn-bg:#FFF0D1; --bad:#B3261E; --bad-bg:#FBE3E1;
+  --paper:#FFFFFF; --ink:#0D1824; --ink2:#566574;
+  --f-display:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1118; --surface:#121C27; --surface2:#0F1822; --fg:#E7EDF3; --muted:#92A1B0; --line:#243445;
+    --accent:#5FAEF5; --accent-fg:#04121F; --signal:#FFCB3D; --signal-fg:#1C1500;
+    --ok:#4CC38A; --ok-bg:#0F2A1E; --warn:#F2B04A; --warn-bg:#2D2210; --bad:#FF8A80; --bad-bg:#301615;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1118; --surface:#121C27; --surface2:#0F1822; --fg:#E7EDF3; --muted:#92A1B0; --line:#243445;
+  --accent:#5FAEF5; --accent-fg:#04121F; --signal:#FFCB3D; --signal-fg:#1C1500;
+  --ok:#4CC38A; --ok-bg:#0F2A1E; --warn:#F2B04A; --warn-bg:#2D2210; --bad:#FF8A80; --bad-bg:#301615;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:17px;line-height:1.5;
+  padding-block:0 104px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.005em}
+h1{font-size:clamp(2.4rem,9vw,3.3rem);text-transform:uppercase}
+h2{font-size:1.75rem}
+h3{font-size:1.3rem}
+p{margin:0}
+a{color:var(--accent)}
+small,.muted{color:var(--muted)}
+small{font-size:.88rem;line-height:1.35}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+.stack{display:flex;flex-direction:column;gap:16px}
+.stack-s{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 140px;min-width:0}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* cabeçalho */
+.top{padding-block:14px 0}
+.top .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap;font-family:var(--f-display);font-weight:700;font-size:1.35rem;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;color:var(--fg)}
+.brand svg{width:30px;height:30px}
+.sos{font-family:var(--f-display);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:1.05rem;text-decoration:none;
+  background:var(--bad-bg);color:var(--bad);border:1.5px solid var(--bad);border-radius:999px;padding:6px 14px}
+.road{height:5px;margin-top:12px;background:repeating-linear-gradient(90deg,var(--signal) 0 20px,transparent 20px 34px)}
+main{padding-block:22px 8px}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px 20px;border-radius:12px;border:2px solid transparent;
+  font-weight:600;font-size:1.05rem;text-decoration:none;text-align:center;line-height:1.2}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.signal{background:var(--signal);color:var(--signal-fg);font-family:var(--f-display);font-size:1.7rem;text-transform:uppercase;letter-spacing:.03em;min-height:68px;font-weight:700}
+.btn.secondary{background:transparent;color:var(--accent);border-color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.danger{background:var(--bad);color:var(--surface)}
+.btn.small{min-height:44px;padding:8px 14px;font-size:.95rem;border-radius:10px}
+.btn.block{width:100%}
+.link{background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:underline;font-weight:500}
+
+/* cartões e blocos */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card.flat{background:var(--surface2)}
+.callout{border-radius:12px;padding:14px 16px;border:1.5px solid var(--line);background:var(--surface)}
+.callout.bad{background:var(--bad-bg);border-color:var(--bad)}
+.callout.warn{background:var(--warn-bg);border-color:var(--warn)}
+.callout.ok{background:var(--ok-bg);border-color:var(--ok)}
+.callout strong{display:block;margin-bottom:2px}
+.pill{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 10px;border:1.5px solid var(--line);color:var(--muted)}
+.pill.bad{color:var(--bad);border-color:var(--bad)}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.pill.info{color:var(--accent);border-color:var(--accent)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.big-num{font-family:var(--f-mono);font-size:2.3rem;font-weight:500;line-height:1;color:var(--fg);text-decoration:none;display:block}
+
+/* formulários */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span{font-weight:600;font-size:.98rem}
+input[type=text],input[type=date],input[type=time],input[type=email],input[type=tel],select,textarea{
+  font:inherit;color:var(--fg);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:12px 14px;min-height:50px;width:100%;min-width:0}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+textarea.copybox{font-family:var(--f-mono);font-size:.86rem;line-height:1.5;background:var(--surface2);min-height:140px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+.chips{display:flex;flex-direction:column;gap:10px}
+.chips.inline{flex-direction:row;flex-wrap:wrap}
+.chip{text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:500;min-height:54px;display:flex;align-items:center;gap:12px;line-height:1.3}
+.chips.inline .chip{padding:10px 16px;min-height:46px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.chip .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+.chip[aria-pressed="true"] .dot{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 5px,transparent 6px)}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:.98rem}
+.check input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.steps{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.photos figure{margin:0;position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line);max-width:100%}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:1.1rem;line-height:1}
+
+/* abas internas */
+.seg{display:flex;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto}
+.seg button{flex:1 0 auto;border:0;background:transparent;border-radius:9px;padding:10px 14px;font-weight:600;min-height:44px;color:var(--muted);white-space:nowrap}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 0 0 1.5px var(--accent) inset}
+
+/* tarefas */
+.tier{display:flex;align-items:center;gap:10px;margin-top:6px}
+.tier h3{text-transform:uppercase;letter-spacing:.04em}
+.tier hr{flex:1;border:0;border-top:2px dashed var(--line);margin:0}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.task .tick{flex:none;width:34px;height:34px;border-radius:9px;border:2px solid var(--muted);background:transparent;display:grid;place-items:center;padding:0}
+.task .tick svg{width:20px;height:20px;opacity:0}
+.task.is-done .tick{background:var(--ok);border-color:var(--ok)}
+.task.is-done .tick svg{opacity:1;stroke:var(--surface)}
+.task.is-done summary b{text-decoration:line-through;color:var(--muted)}
+.task details{flex:1;min-width:0}
+.task summary{cursor:pointer;list-style:none;font-weight:600;line-height:1.3;padding:4px 0}
+.task summary::-webkit-details-marker{display:none}
+.task summary small{display:block;font-weight:400;margin-top:2px}
+.task .body{padding-top:10px;display:flex;flex-direction:column;gap:10px;font-size:.98rem}
+.task ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+/* linha do tempo, listas */
+.tl{display:flex;flex-direction:column;gap:0;border-left:3px solid var(--line);margin-left:6px}
+.tl li{list-style:none;padding:0 0 16px 16px;position:relative}
+.tl li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.tl{padding-left:0;margin-bottom:0}
+dl.facts{margin:0;display:grid;grid-template-columns:minmax(90px,.8fr) 2fr;gap:8px 12px;font-size:.98rem}
+dl.facts dt{color:var(--muted)}
+dl.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;width:100%;min-width:0}
+.item .t{min-width:0}
+.item .t b{display:block;overflow-wrap:anywhere}
+.score{font-family:var(--f-mono);font-size:3.2rem;font-weight:500;line-height:1}
+
+/* navegação fixa */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:5;
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:.68rem;font-weight:600;padding:6px 1px;border-radius:10px;min-height:52px;letter-spacing:.02em}
+.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current="page"]{color:var(--accent);background:var(--surface2)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);
+  padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:min(92vw,520px);text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.hero{display:flex;flex-direction:column;gap:18px}
+.hero p.lead{font-size:1.2rem;line-height:1.4}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.feat div{border-top:3px solid var(--signal);padding-top:10px}
+.feat b{display:block;font-family:var(--f-display);font-size:1.3rem;text-transform:uppercase;letter-spacing:.02em}
+.rec{border-left:6px solid var(--bad)}.rec.rc{border-left-color:var(--ok)}.rec.pd{border-left-color:var(--warn)}
+.serial{font-family:var(--f-mono);font-size:1.15rem;letter-spacing:.05em;overflow-wrap:anywhere}
+.serialin{font-family:var(--f-mono);font-size:1.3rem;letter-spacing:.06em;text-transform:uppercase;min-height:62px!important}
+.cdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--muted);margin-right:6px}.cdot.on{background:var(--ok)}
+.cert{background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;border-top:10px solid var(--signal)}
+.cert-brand{font-family:var(--f-display);font-size:1.4rem;letter-spacing:.06em;text-transform:uppercase}
+.cert-t{color:var(--ink);overflow-wrap:anywhere}
+.cert-s{color:var(--ink2)}
+.cert-f dt{color:var(--ink2)}
+.cert-q{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.cert-q svg{max-width:100%;height:auto;border:1px solid #D3DAE1}
+.cert-q small{flex:1 1 160px;min-width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:no-preference){.chip,.btn{transition:background-color .15s,border-color .15s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="bar">
+      <a class="brand" href="#home" aria-label="Alerta Bike, ir para o início">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="21" r="5"/><circle cx="25" cy="21" r="5"/><path d="M7 21l5-10h8l5 10M12 11l-2-3H7M16 21l-4-10"/><path d="M26 4l2 3-3 .5" stroke="var(--signal)"/></svg>
+        Alerta Bike
+      </a>
+      <a class="sos" href="#ajuda">Emergência</a>
+    </div>
+    <div class="road" aria-hidden="true"></div>
+  </header>
+  <main id="view" tabindex="-1"></main>
+</div>
+<nav class="tabs" aria-label="Navegação principal"><div class="in" id="nav"></div></nav>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- dados fixos ---------- */
+var KEY='alertabike.v1';
+var UFS=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+var DELEG={
+  SC:'https://delegaciavirtual.sc.gov.br',
+  SP:'https://www.delegaciaeletronica.policiacivil.sp.gov.br',
+  RJ:'https://delegaciaonline.rj.gov.br',
+  RS:'https://www.delegaciaonline.rs.gov.br',
+  MG:'https://delegaciavirtual.sids.mg.gov.br'
+};
+var PLACES=[['rua','Rua ou calçada'],['bicicletario','Bicicletário público'],['estacao','Estação ou terminal'],['comercio','Comércio, shopping ou mercado'],['condominio','Condomínio ou prédio'],['casa','Casa ou garagem'],['trabalho','Trabalho, escola ou universidade'],['outro','Outro lugar']];
+var BIKETYPES=[['mtb','Mountain bike (MTB)'],['speed','Speed / estrada'],['urbana','Urbana / passeio'],['eletrica','Elétrica'],['dobravel','Dobrável'],['bmx','BMX'],['infantil','Infantil'],['outra','Outra']];
+var ARO=['12','14','16','20','24','26','27.5','29','700c','Não sei'];
+var QUIZ=[
+  {q:'Que trava você usa?',o:[['Trava em U ou corrente grossa',0],['Cabo fino ou cadeado simples',2],['Não uso trava',3]],max:3,tip:['','Troque o cabo por uma trava em U ou corrente grossa. Cabos finos são cortados em segundos.','Nunca deixe a bike sem trava, nem por pouco tempo.']},
+  {q:'Você prende o quadro e uma roda a algo fixo?',o:[['Sempre',0],['Às vezes',1],['Nunca',2]],max:2,tip:['','Prenda sempre: quadro e uma roda a um poste ou grade firme.','Prenda sempre: quadro e uma roda a um poste ou grade firme.']},
+  {q:'Onde você costuma deixá-la?',o:[['Dentro de casa ou local fechado',0],['Bicicletário vigiado',1],['Na rua ou bicicletário aberto',2]],max:2,tip:['','','Prefira locais com movimento, boa iluminação e câmeras. Evite lugares isolados.']},
+  {q:'Quanto tempo ela fica parada na rua?',o:[['Quase nunca fica',0],['Até 1 hora',1],['Várias horas',2],['A noite toda',3]],max:3,tip:['','','Quanto mais tempo parada, maior o risco. Para períodos longos, procure local fechado.','Evite deixar a bike na rua à noite.']},
+  {q:'Você tem fotos e o número de série guardados?',o:[['Sim, os dois',0],['Só fotos',1],['Nenhum',2]],max:2,tip:['','Anote também o número de série (fica no quadro, geralmente embaixo, perto do pedal).','Tire fotos de todos os lados e anote o número de série. Na aba Garagem você guarda tudo.']},
+  {q:'Tem rastreador na bike?',o:[['Sim',0],['Não',1]],max:1,tip:['','Um rastreador pequeno escondido no quadro ou no canote pode ajudar a localizar a bike.']},
+  {q:'Quanto ela vale, aproximadamente?',o:[['Até R$ 1.500',0],['De R$ 1.500 a R$ 5.000',1],['Mais de R$ 5.000',2]],max:2,tip:['','','Bikes mais caras atraem mais atenção. Use trava reforçada e evite deixá-la sozinha.']},
+  {q:'Ela tem seguro?',o:[['Sim',0],['Não',1]],max:1,tip:['','Se a bike vale muito para você, pergunte a uma seguradora sobre cobertura para bicicletas.']}
+];
+
+/* ---------- estado e armazenamento ---------- */
+var noStore=false;
+function blank(){return {cases:[],bikes:[],consent:false,uf:'',city:'',quiz:{}};}
+function loadState(){
+  try{
+    localStorage.setItem(KEY+'.t','1');localStorage.removeItem(KEY+'.t');
+    var r=localStorage.getItem(KEY);
+    if(r){var s=JSON.parse(r);return Object.assign(blank(),s);}
+  }catch(e){noStore=true;}
+  return blank();
+}
+var S=loadState();
+var saveT=null;
+function save(now){
+  clearTimeout(saveT);
+  var go=function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Não consegui salvar neste aparelho. Remova algumas fotos ou copie a cópia de segurança.');}};
+  if(now)go();else saveT=setTimeout(go,350);
+}
+
+/* ---------- utilidades ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function get(o,p){var a=p.split('.');for(var i=0;i<a.length;i++){if(o==null)return '';o=o[a[i]];}return o==null?'':o;}
+function set(o,p,v){var a=p.split('.');for(var i=0;i<a.length-1;i++){if(o[a[i]]==null||typeof o[a[i]]!=='object')o[a[i]]={};o=o[a[i]];}o[a[a.length-1]]=v;}
+function pad(n){return (n<10?'0':'')+n;}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function timeStr(d){d=d||new Date();return pad(d.getHours())+':'+pad(d.getMinutes());}
+function num(s){var n=parseFloat(String(s||'').replace(/\./g,'').replace(',','.').replace(/[^\d.]/g,''));return isNaN(n)?0:n;}
+function money(n){return 'R$ '+Math.round(n).toLocaleString('pt-BR');}
+function label(list,v){for(var i=0;i<list.length;i++){if(list[i][0]===v)return list[i][1];}return '';}
+function slug(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]/g,'');}
+function whenOf(c){return new Date((c.date||todayStr())+'T'+(c.time||'12:00'));}
+function fmtDate(c){var d=whenOf(c);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();}
+function elapsed(c){
+  var m=Math.max(0,Math.round((Date.now()-whenOf(c).getTime())/60000));
+  if(m<60)return 'há '+m+' min';
+  var h=Math.floor(m/60);if(h<48)return 'há '+h+' h';
+  return 'há '+Math.floor(h/24)+' dias';
+}
+function hoursSince(c){return (Date.now()-whenOf(c).getTime())/36e5;}
+function verb(c){return c.tipo==='roubo'?'roubada':'furtada';}
+function noun(c){return c.tipo==='roubo'?'roubo':'furto';}
+function bikeName(c){var b=c.bike||{};var n=[b.marca,b.modelo].filter(Boolean).join(' ');return n||'Sua bicicleta';}
+function bikeDesc(c){
+  var b=c.bike||{};var t=label(BIKETYPES,b.tipo);
+  var p=[t?t.replace(/ \(.*\)/,'').replace(' / ',' ').toLowerCase():'bicicleta',[b.marca,b.modelo].filter(Boolean).join(' ')];
+  var s=p.filter(Boolean).join(' ');
+  if(b.cor)s+=', cor '+b.cor;
+  if(b.aro&&b.aro!=='Não sei')s+=', aro '+b.aro;
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function localStr(c){
+  var a=[];if(c.address)a.push(c.address);if(c.ref)a.push('perto de '+c.ref);
+  var cu=[c.city,c.uf].filter(Boolean).join('/');if(cu)a.push(cu);
+  return a.join(', ')||'local não informado';
+}
+function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true;},3200);}
+function ic(n){
+  var p={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',bike:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8L8 5H6M12.5 16L10 8"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>'};
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p[n]+'</svg>';
+}
+var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+
+/* ---------- modelos ---------- */
+function newBike(){return {tipo:'',marca:'',modelo:'',cor:'',aro:'',serie:'',carac:'',valor:'',nf:'',fotos:[]};}
+function newCase(){
+  var d=new Date();
+  return {id:uid(),createdAt:Date.now(),status:'rascunho',step:0,safe:'',tipo:'',consent:!!S.consent,
+    date:todayStr(d),time:timeStr(d),city:S.city||'',uf:S.uf||'',address:'',ref:'',place:'',
+    lockState:'',lockType:'',acc:{},story:'',pessoas:'',arma:'',suspeitos:'',fuga:'',
+    bike:newBike(),cameras:'',camerasOnde:'',testemunhas:'',rastreador:'',seguro:'',seguradora:'',
+    contato:{nome:'',tel:'',email:''},publico:false,bo:'',done:{},log:[]};
+}
+function caseById(id){for(var i=0;i<S.cases.length;i++)if(S.cases[i].id===id)return S.cases[i];return null;}
+
+/* ---------- estado de tela ---------- */
+var EDIT=null;           // objeto em edição (caso ou bike da garagem)
+var curCase=null;        // id do caso aberto
+var caseTab='plano';
+var gdraft=null, gIndex=-1;
+var confirmDel=false, confirmWipe=false;
+var TOTAL_STEPS=6;
+
+/* ---------- campos ---------- */
+function fid(p){return 'f-'+p.replace(/\./g,'-');}
+function fText(lab,p,o){o=o||{};
+  return '<label class="field"><span>'+lab+'</span><input id="'+fid(p)+'" data-f="'+p+'" type="'+(o.type||'text')+'" value="'+esc(get(EDIT,p))+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.im?' inputmode="'+o.im+'"':'')+(o.ac?' autocomplete="'+o.ac+'"':'')+'>'+(o.hint?'<small>'+o.hint+'</small>':'')+'</label>';}
+function fArea(lab,p,o){o=o||{};
+  return '<label class="field"><span>'+lab+'</span><textarea id="'+fid(p)+'" data-f="'+p+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+'>'+esc(get(EDIT,p))+'</textarea>'+(o.hint?'<small>'+o.hint+'</small>':'')+'</label>';}
+function fSelect(lab,p,opts,first){
+  var cur=get(EDIT,p);
+  return '<label class="field"><span>'+lab+'</span><select id="'+fid(p)+'" data-f="'+p+'"><option value="">'+(first||'Selecione')+'</option>'+
+    opts.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(cur)===String(v)?' selected':'')+'>'+esc(l)+'</option>';}).join('')+'</select></label>';}
+function fCheck(lab,p){return '<label class="check"><input type="checkbox" data-f="'+p+'"'+(get(EDIT,p)?' checked':'')+'><span>'+lab+'</span></label>';}
+function chips(p,opts,inline){
+  var cur=get(EDIT,p);
+  return '<div class="chips'+(inline?' inline':'')+'" role="group">'+opts.map(function(o){
+    return '<button type="button" class="chip" data-a="set" data-p="'+p+'" data-v="'+esc(o[0])+'" aria-pressed="'+(cur===o[0])+'"><span class="dot"></span><span>'+o[1]+'</span></button>';}).join('')+'</div>';
+}
+function photosBlock(){
+  var f=EDIT.bike.fotos||[];
+  return '<div class="stack-s"><span style="font-weight:600">Fotos da bicicleta</span>'+
+    (f.length?'<div class="photos">'+f.map(function(s,i){return '<figure><img src="'+s+'" alt="Foto '+(i+1)+' da bicicleta"><button type="button" data-a="rmphoto" data-i="'+i+'" aria-label="Remover foto '+(i+1)+'">×</button></figure>';}).join('')+'</div>':'')+
+    (f.length<4?'<label class="btn secondary small" style="align-self:flex-start">'+(f.length?'Adicionar outra foto':'Adicionar fotos')+'<input id="photo-in" type="file" accept="image/*" multiple hidden></label>':'<small>Limite de 4 fotos.</small>')+
+    '<small>As fotos ficam só neste aparelho. Foto da bike inteira, do quadro e de detalhes únicos ajudam mais.</small></div>';
+}
+function bikeFields(){
+  return '<div class="stack">'+
+    fSelect('Tipo de bicicleta','bike.tipo',BIKETYPES)+
+    '<div class="row">'+fText('Marca','bike.marca',{ph:'Ex.: Trek, Caloi, Specialized'})+fText('Modelo','bike.modelo',{ph:'Ex.: Marlin 7'})+'</div>'+
+    '<div class="row">'+fText('Cor principal','bike.cor',{ph:'Ex.: preta com detalhes vermelhos'})+fSelect('Tamanho do aro','bike.aro',ARO)+'</div>'+
+    fText('Número de série','bike.serie',{hint:'Costuma ficar gravado embaixo do quadro, perto do pedal. Se não souber, deixe em branco.'})+
+    fArea('O que a torna única?','bike.carac',{ph:'Adesivos, arranhões, cesta, bagageiro, pedais, selim trocado...'})+
+    '<div class="row">'+fText('Valor aproximado (R$)','bike.valor',{im:'numeric',ph:'Ex.: 3500'})+fSelect('Tem nota fiscal?','bike.nf',[['sim','Sim'],['nao','Não'],['nao-sei','Não sei']])+'</div>'+
+    photosBlock()+'</div>';
+}
+
+/* ---------- compressão de fotos ---------- */
+function addPhotos(files,target,done){
+  var list=Array.prototype.slice.call(files||[]);
+  var room=4-(target.bike.fotos||[]).length;list=list.slice(0,room);
+  var n=list.length;if(!n){done();return;}
+  list.forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var m=800,w=img.width,h=img.height,k=Math.min(1,m/Math.max(w,h));
+        var cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        target.bike.fotos.push(cv.toDataURL('image/jpeg',0.7));
+        if(--n===0){save(true);done();}
+      };
+      img.onerror=function(){if(--n===0)done();};
+      img.src=r.result;
+    };
+    r.onerror=function(){if(--n===0)done();};
+    r.readAsDataURL(f);
+  });
+}
+
+/* ---------- geradores de texto ---------- */
+function line(l,v){return v?l+': '+v+'\n':'';}
+function relato(c){
+  var b=c.bike,d=fmtDate(c),h=c.time||'';
+  var t='RELATO DE '+noun(c).toUpperCase()+' DE BICICLETA\n\n';
+  t+='RESUMO\nNo dia '+d+(h?', por volta das '+h:'')+', uma bicicleta ('+bikeDesc(c)+') foi '+verb(c)+' em '+localStr(c)+'.';
+  if(c.place)t+=' Local: '+label(PLACES,c.place).toLowerCase()+'.';
+  if(c.tipo==='furto'){
+    if(c.lockState==='sim')t+=' A bicicleta estava trancada'+(c.lockType?' com '+c.lockType.toLowerCase():'')+'.';
+    else if(c.lockState==='nao')t+=' A bicicleta não estava trancada.';
+    else if(c.lockState==='parcial')t+=' A bicicleta estava presa de forma parcial'+(c.lockType?' ('+c.lockType.toLowerCase()+')':'')+'.';
+  }else{
+    t+=' O fato ocorreu mediante ameaça, força ou violência contra a vítima.';
+  }
+  t+='\n\n';
+  if(c.story)t+='NARRATIVA DA VÍTIMA\n'+c.story+'\n\n';
+  t+='DADOS DE QUEM COMUNICA\n'+line('Nome',c.contato.nome)+line('Telefone',c.contato.tel)+line('E-mail',c.contato.email)+'\n';
+  t+='DESCRIÇÃO DA BICICLETA\n'+line('Tipo',label(BIKETYPES,b.tipo))+line('Marca',b.marca)+line('Modelo',b.modelo)+line('Cor',b.cor)+
+     line('Aro',b.aro)+line('Número de série',b.serie)+line('Características únicas',b.carac)+line('Valor aproximado',num(b.valor)?money(num(b.valor)):'')+
+     line('Nota fiscal',b.nf==='sim'?'possui':b.nf==='nao'?'não possui':'')+(b.fotos&&b.fotos.length?'Fotos: '+b.fotos.length+' disponíveis\n':'')+'\n';
+  var acc=[];if(c.acc.capacete)acc.push('capacete');if(c.acc.luzes)acc.push('luzes');if(c.acc.ciclocomp)acc.push('ciclocomputador');if(c.acc.trava)acc.push('trava');if(c.acc.mochila)acc.push('mochila ou bolsa');
+  if(acc.length)t+='OUTROS ITENS LEVADOS\n'+acc.join(', ')+'\n\n';
+  if(c.tipo==='roubo'){
+    var s=line('Número de autores',c.pessoas)+line('Arma ou ameaça',c.arma==='sim'?'sim':c.arma==='nao'?'não':'não sabe informar')+line('Descrição dos autores',c.suspeitos)+line('Fuga (direção ou veículo)',c.fuga);
+    if(s)t+='DADOS SOBRE OS AUTORES\n'+s+'\n';
+  }
+  var o=line('Testemunhas',c.testemunhas)+line('Câmeras no local',c.cameras==='sim'?('sim'+(c.camerasOnde?' ('+c.camerasOnde+')':'')):c.cameras==='nao'?'não que eu saiba':'')+
+        line('Rastreador',c.rastreador&&c.rastreador!=='nenhum'?c.rastreador:'');
+  if(o)t+='OUTRAS INFORMAÇÕES\n'+o+'\n';
+  t+='Solicito o registro da ocorrência e as providências cabíveis.';
+  return t.replace(/\n{3,}/g,'\n\n').trim();
+}
+function tags(c){var a=['#AlertaBike','#BikeFurtada','#Ciclismo'];if(c.city)a.push('#'+slug(c.city));return a.join(' ');}
+function contactLine(c){return (c.publico&&c.contato.tel)?'Contato: '+c.contato.tel:'Se souber de algo, me chame por mensagem privada.';}
+function posts(c){
+  var b=c.bike,when=fmtDate(c)+(c.time?' às '+c.time:''),bo=c.bo?'B.O. registrado: '+c.bo:'';
+  var caracL=b.carac?'\n• '+b.carac.replace(/\n+/g,' '):'';
+  var ig='🚨 ALERTA: BIKE '+verb(c).toUpperCase()+'\n\n📍 '+localStr(c)+'\n🕒 '+when+'\n\n🚲 '+bikeDesc(c)+(b.serie?'\n• Série: '+b.serie:'')+caracL+'\n\nViu algo ou sabe de algo? '+contactLine(c)+'\n🙏 Compartilhe: pode ajudar a bike a voltar para casa.\n'+(bo?'\n'+bo+'\n':'')+'\n'+tags(c);
+  var fb='ATENÇÃO, CICLISTAS'+(c.city?' DE '+c.city.toUpperCase():'')+'!\n\nNo dia '+when+', minha bicicleta foi '+verb(c)+' em '+localStr(c)+'.\n\nComo ela é:\n• '+bikeDesc(c)+(b.serie?'\n• Número de série: '+b.serie:'')+caracL+'\n\nSe você viu algo, notou uma bike parecida à venda ou tem câmera na região, por favor me avise. '+contactLine(c)+'\n\nCompartilhar ajuda muito. Obrigado(a) pela solidariedade!\n'+(bo?'\n'+bo+'\n':'')+'\n'+tags(c);
+  var wa='🚨 *ALERTA DE BIKE '+verb(c).toUpperCase()+'*\n\n📍 '+localStr(c)+'\n🕒 '+when+'\n🚲 *'+bikeDesc(c)+'*'+(b.serie?'\nSérie: '+b.serie:'')+(b.carac?'\n'+b.carac.replace(/\n+/g,' '):'')+'\n\nViu algo? '+contactLine(c)+'\nEncaminhe para seus grupos. 🙏'+(bo?'\n'+bo:'');
+  // X: até 280 caracteres
+  var cu=[c.city,c.uf].filter(Boolean).join('/');
+  var parts=['🚨 Bike '+verb(c)+(cu?' em '+cu:'')+' ('+fmtDate(c).slice(0,5)+')',bikeDesc(c)];
+  var opt=[c.ref?'Perto de '+c.ref:(c.address||''),b.serie?'Série '+b.serie:'',c.publico&&c.contato.tel?'Contato '+c.contato.tel:'Viu algo? Mensagem privada.',b.carac?b.carac.replace(/\s+/g,' ').slice(0,60):'',tags(c).split(' ').slice(0,2).join(' ')];
+  var x=parts.join('\n');
+  opt.forEach(function(o){if(o&&(x+'\n'+o).length<=280)x+='\n'+o;});
+  if(x.length>280)x=x.slice(0,277)+'...';
+  return [{id:'t-ig',title:'Instagram',body:ig},{id:'t-fb',title:'Facebook e grupos de bairro',body:fb},{id:'t-wa',title:'WhatsApp',body:wa,wa:true},{id:'t-x',title:'X (Twitter)',body:x,limit:280}];
+}
+function camerasMsg(c){
+  var w=whenOf(c),a=new Date(w.getTime()-30*60000),z=new Date(w.getTime()+60*60000);
+  return 'Olá, tudo bem? Meu nome é '+(c.contato.nome||'[seu nome]')+'.\n\nNo dia '+fmtDate(c)+', por volta das '+(c.time||'[horário]')+', minha bicicleta foi '+verb(c)+' em '+localStr(c)+'.\n\nSeu estabelecimento tem alguma câmera que pega a rua ou a calçada? Se tiver, peço por gentileza que guarde as imagens entre '+timeStr(a)+' e '+timeStr(z)+' daquele dia, porque muitos sistemas apagam as gravações em poucos dias.\n\n'+(c.bo?'Já registrei o B.O. (protocolo '+c.bo+'). ':'')+'Se preferir, a polícia pode pedir as imagens oficialmente. Posso passar aí para ver com você?\n\nMuito obrigado(a) pela ajuda!';
+}
+function lojasMsg(c){
+  var b=c.bike;
+  return 'Olá! Minha bicicleta foi '+verb(c)+' em '+(c.city||'nossa cidade')+' no dia '+fmtDate(c)+'.\n\n'+bikeDesc(c)+(b.serie?'\nNúmero de série: '+b.serie:'')+(b.carac?'\n'+b.carac.replace(/\n+/g,' '):'')+'\n\nSe alguém aparecer tentando vender, trocar ou consertar uma bike assim, vocês podem me avisar ou avisar a polícia? '+contactLine(c)+(c.bo?'\nB.O.: '+c.bo:'')+'\n\nObrigado(a) pela ajuda!';
+}
+function seguroMsg(c){
+  var b=c.bike;
+  return 'Prezados'+(c.seguradora?' ('+c.seguradora+')':'')+',\n\nComunico o '+noun(c)+' de uma bicicleta segurada, ocorrido em '+fmtDate(c)+(c.time?' às '+c.time:'')+', em '+localStr(c)+'.\n\nBicicleta: '+bikeDesc(c)+(b.serie?'\nNúmero de série: '+b.serie:'')+(num(b.valor)?'\nValor aproximado: '+money(num(b.valor)):'')+(c.bo?'\nB.O. nº: '+c.bo:'\nB.O.: em andamento')+'\n\nSolicito orientações sobre a abertura do sinistro, prazos e documentos necessários.\n\n'+(c.contato.nome||'')+(c.contato.tel?'\n'+c.contato.tel:'')+(c.contato.email?'\n'+c.contato.email:'');
+}
+function allTexts(c){
+  var t=[{id:'t-bo',title:'Relato para o B.O.',body:relato(c),group:'Boletim de ocorrência'}];
+  posts(c).forEach(function(p,i){p.group=i===0?'Redes sociais':'';t.push(p);});
+  t.push({id:'t-cam',title:'Pedido de imagens de câmeras',body:camerasMsg(c),group:'Mensagens prontas'});
+  t.push({id:'t-loj',title:'Aviso para lojas de bike e ferros-velhos',body:lojasMsg(c)});
+  if(c.seguro==='sim')t.push({id:'t-seg',title:'Comunicação à seguradora',body:seguroMsg(c)});
+  return t;
+}
+
+/* ---------- plano de ação ---------- */
+function tasks(c){
+  var v=num(c.bike.valor),roub=c.tipo==='roubo',link=DELEG[c.uf];
+  var boHow=[
+    link?'Registro online: <a href="'+link+'" target="_blank" rel="noopener">delegacia virtual de '+esc(c.uf)+'</a>. Confirme no site se ele atende o seu caso.':'Pesquise "delegacia virtual" com o nome do seu estado e use só sites terminados em .gov.br.',
+    'Tenha em mãos documento com foto, descrição da bicicleta, número de série e fotos. Nota fiscal ajuda, mas não é obrigatória.',
+    'Use o texto pronto na aba Textos.',
+    roub?'No roubo, muitas delegacias preferem atendimento presencial. Veja o que vale no seu estado.':'Guarde o número do protocolo e anote abaixo.'
+  ];
+  var T=[];
+  if(roub)T.push({id:'cuidar',tier:'agora',t:'Cuide de você primeiro',w:'Depois de um roubo, é normal estar abalado(a).',how:['Se estiver ferido(a) ou em risco, ligue 190 ou 192.','Avise alguém de confiança e peça para ficar com você.','Se precisar conversar, o CVV atende 24 horas pelo 188, de graça.']});
+  T.push({id:'bo',tier:'agora',t:'Registrar o boletim de ocorrência',w:'Sem o B.O., a polícia e a seguradora não têm como agir.',how:boHow,bo:true,tab:'textos',anchor:'t-bo'});
+  T.push({id:'registro',tier:'agora',t:'Incluir a bike no registro de furtos',w:'Quem consultar o número de série vai ver o alerta antes de comprar.',how:['Só marca, modelo, cor, número de série, cidade e detalhes únicos ficam públicos.','Seu contato, B.O. e endereço exato ficam só com as autoridades.','O envio passa por validação antes de aparecer na consulta.'],reg:true});
+  T.push({id:'cameras',tier:'agora',t:'Descobrir quem tem câmera por perto',w:'Imagens ajudam a identificar o caminho da bike.',how:['Veja lojas, condomínios, bancos e portarias num raio de uns 200 m.','Peça para guardarem as imagens do horário. Muitos sistemas apagam em poucos dias.','Informe no B.O. onde há câmeras: a polícia pode pedir as imagens oficialmente.'],tab:'textos',anchor:'t-cam'});
+  T.push({id:'lojas',tier:'agora',t:'Avisar lojas de bike e ferros-velhos',w:'É onde bicicletas furtadas costumam aparecer.',how:['Ligue ou passe mensagem para as lojas e ferros-velhos da região.','Envie descrição e fotos.'],tab:'textos',anchor:'t-loj'});
+  T.push({id:'grupos',tier:'agora',t:'Postar em grupos de ciclistas e de bairro',w:'Mais olhos procurando, mais chance de pista.',how:['Use os posts prontos na aba Textos.','Poste com foto e peça para compartilharem.'],tab:'textos',anchor:'t-ig'});
+  T.push({id:'mercados',tier:'hoje',t:'Procurar sua bike à venda na internet',w:'Bikes levadas costumam ser anunciadas rápido.',how:['Busque por marca, modelo e cor no OLX, Facebook Marketplace, Mercado Livre e Instagram.','Se tiver o número de série, busque por ele também.','Repita a busca todo dia.','Se achar, não vá sozinho(a) nem confronte o vendedor. Guarde o link, tire prints e avise a polícia (190).']});
+  if(c.rastreador&&c.rastreador!=='nenhum')T.push({id:'rastreador',tier:'hoje',t:'Usar o rastreador com cuidado',w:'A localização é uma pista valiosa.',how:['Anote endereço e horário em que o sinal apareceu.','Passe a informação à polícia e inclua no B.O.','Não vá ao local sozinho(a). Pode ser perigoso.']});
+  if(c.seguro==='sim')T.push({id:'seguro',tier:'hoje',t:'Avisar a seguradora',w:'Há prazo para comunicar. Confira na sua apólice.',how:['Envie a mensagem pronta com o número do B.O.','Pergunte quais documentos são necessários.'],tab:'textos',anchor:'t-seg'});
+  if(!c.bike.serie||!(c.bike.fotos&&c.bike.fotos.length))T.push({id:'dados',tier:'hoje',t:'Juntar número de série e fotos',w:'Identificam a bike de forma única.',how:['Procure o número de série na nota fiscal, e-mail da loja, caixa ou manual.','Procure fotos antigas no celular e redes sociais, mostrando a bike inteira e detalhes.','Atualize o caso na aba Dados.'],tab:'dados'});
+  if(v>3000)T.push({id:'especial',tier:'hoje',t:'Chegar em grupos e lojas especializadas',w:'Bikes de maior valor circulam em comunidades específicas.',how:['Avise grupos da modalidade (MTB, speed, etc.) e lojas especializadas da região.','Se pensar em oferecer recompensa, nunca pague adiantado. Combine a entrega com a polícia por perto.']});
+  T.push({id:'acompanhar',tier:'semana',t:'Acompanhar o B.O.',w:'Novas informações podem fazer diferença.',how:['Consulte o andamento a cada poucos dias, no site ou na delegacia.','Se surgir testemunha, câmera ou anúncio suspeito, informe a delegacia e anote na aba Acompanhar.']});
+  T.push({id:'renovar',tier:'semana',t:'Renovar os avisos a cada 3 dias',w:'Posts antigos somem do alcance.',how:['Republique em grupos e redes.','Responda a quem comentar e agradeça.']});
+  T.push({id:'ampliar',tier:'semana',t:'Ampliar a busca para bairros vizinhos',w:'A bike pode ter sido levada para longe do local.',how:['Avise lojas, grupos e feiras de cidades próximas.']});
+  return T;
+}
+
+/* ---------- renderizadores ---------- */
+var V=$('view');
+function emergencyBox(){
+  return '<div class="callout bad"><strong>Em risco agora? Ligue 190 (Polícia) ou 192 (SAMU).</strong>Você pode retomar depois: o que você preencheu fica salvo neste aparelho.</div>';
+}
+function roubaBox(){
+  return '<div class="callout warn"><strong>Roubo é diferente de furto</strong>Houve ameaça, força ou violência. Se ainda houver perigo, ligue 190. Se ficou machucado(a), peça atendimento médico (SAMU 192). Se estiver muito abalado(a), o CVV atende 24 h pelo 188, grátis. A bicicleta pode esperar.</div>';
+}
+
+function vHome(){
+  var rasc=S.cases.filter(function(c){return c.status==='rascunho';})[0];
+  var act=S.cases.filter(function(c){return c.status==='ativo';})[0];
+  var h='<div class="hero"><h1>Levaram sua bike?<br>Vamos agir agora.</h1><p class="lead">Em poucos minutos você registra o que aconteceu, ganha o texto pronto para o B.O., posts para avisar a comunidade e um plano do que fazer primeiro.</p>';
+  if(rasc)h+='<button class="btn signal block" data-a="continue" data-id="'+rasc.id+'">Continuar meu registro</button><button class="btn secondary block" data-a="newcase">Começar um registro novo</button>';
+  else h+='<button class="btn signal block" data-a="newcase">Registrar agora</button>';
+  h+='<small>Sem cadastro, sem senha. Leva uns 5 minutos e você pode pular o que não souber.</small></div>';
+  h+='<div class="card stack-s" style="margin-top:22px"><h3>Vai comprar uma bike usada?</h3><p class="muted">Consulte pelo número de série se ela tem registro de furto ou roubo. Serve também para a polícia em abordagens.</p><button class="btn secondary" data-a="go" data-to="consultar">Consultar registro</button></div>';
+  if(act)h+='<div class="stack" style="margin-top:26px"><h3>Seu caso em andamento</h3>'+caseItem(act)+'</div>';
+  h+='<div class="stack" style="margin-top:30px"><h2>O que você recebe</h2><div class="feat">'+
+    '<div><b>Registro guiado</b><small>Uma pergunta por vez, em linguagem simples.</small></div>'+
+    '<div><b>Texto para o B.O.</b><small>Relato organizado, pronto para copiar.</small></div>'+
+    '<div><b>Posts prontos</b><small>Instagram, Facebook, WhatsApp e X.</small></div>'+
+    '<div><b>Certificado com QR Code</b><small>Comprovante da sua bike, que qualquer pessoa pode conferir.</small></div>'+
+    '<div><b>Consulta de registro</b><small>Veja se uma bike usada consta como furtada.</small></div>'+
+    '<div><b>Plano de ação</b><small>O que fazer agora, hoje e na semana.</small></div></div></div>';
+  h+='<div class="callout" style="margin-top:26px"><strong>Foi roubo, com ameaça?</strong>Sua segurança vem primeiro. <a href="#ajuda">Veja o que fazer e os telefones de emergência.</a></div>';
+  h+='<div class="stack-s" style="margin-top:22px"><small>Seus dados ficam só neste aparelho. Nada é enviado a ninguém, a menos que você copie e publique. <a href="#privacidade">Privacidade e cópia de segurança</a></small>'+
+    (noStore?'<div class="callout warn"><small>Este navegador bloqueou o armazenamento. O que você preencher vale só até fechar a página: copie os textos antes de sair.</small></div>':'')+
+    '<small>O Alerta Bike orienta e organiza. Não substitui advogado nem a polícia, e não garante a recuperação da bicicleta.</small></div>';
+  return h;
+}
+function caseItem(c){
+  var st=c.status==='rascunho'?'<span class="pill warn">Rascunho</span>':c.status==='recuperada'?'<span class="pill ok">Recuperada</span>':'<span class="pill info">Em andamento</span>';
+  var T=c.status==='ativo'?tasks(c):[],d=T.filter(function(t){return c.done[t.id];}).length;
+  return '<button class="item" data-a="'+(c.status==='rascunho'?'continue':'opencase')+'" data-id="'+c.id+'"><span class="t"><b>'+esc(bikeName(c))+'</b><small>'+(c.tipo?(c.tipo==='roubo'?'Roubo':'Furto')+' · ':'')+(c.status==='rascunho'?'passo '+(c.step+1)+' de '+TOTAL_STEPS:elapsed(c)+(T.length?' · '+d+' de '+T.length+' ações':''))+'</small></span>'+st+'</button>';
+}
+function vCasos(){
+  var h='<div class="stack"><div class="between"><h2>Meus casos</h2><button class="btn primary small" data-a="newcase">Novo registro</button></div>';
+  if(!S.cases.length)h+='<div class="card flat"><p><b>Nenhum caso ainda.</b></p><p class="muted">Quando você fizer um registro, ele aparece aqui.</p></div>';
+  else h+=S.cases.slice().sort(function(a,b){return b.createdAt-a.createdAt;}).map(caseItem).join('');
+  return h+'</div>';
+}
+
+/* assistente de registro */
+function vWizard(c){
+  EDIT=c;
+  var s=c.step,h='<div class="stack">';
+  h+='<div class="stack-s"><div class="steps"><span class="num muted">Passo '+(s+1)+' de '+TOTAL_STEPS+'</span>'+(c.status==='rascunho'?'<a class="link" href="#casos">Salvar e sair</a>':'<a class="link" href="#caso">Cancelar</a>')+'</div><div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="'+TOTAL_STEPS+'" aria-valuenow="'+(s+1)+'"><i style="width:'+Math.round((s+1)/TOTAL_STEPS*100)+'%"></i></div></div>';
+  if(s===0){
+    h+='<h2>Primeiro, você está bem?</h2>'+chips('safe',[['sim','Estou bem e em local seguro'],['nao','Estou machucado(a) ou em perigo']]);
+    if(c.safe==='nao')h+=emergencyBox();
+    h+='<h2 style="margin-top:8px">O que aconteceu?</h2>'+chips('tipo',[['furto','Levaram sem eu ver, ou sem ameaça (furto)'],['roubo','Fui ameaçado(a) ou agredido(a) (roubo)']])+
+      '<small>Furto: levaram sem ameaça nem violência contra você. Roubo: houve ameaça, força ou violência. Na dúvida, escolha o mais próximo: dá para ajustar depois.</small>';
+    if(c.tipo==='roubo')h+=roubaBox();
+    h+='<div class="card flat stack-s"><label class="check"><input type="checkbox" data-f="consent"'+(c.consent?' checked':'')+'><span>Entendo que meus dados ficam salvos só neste aparelho, que só compartilho o que eu mesmo(a) copiar e publicar, e que posso apagar tudo quando quiser.</span></label><small>Não pedimos CPF. <a href="#privacidade">Saiba mais</a></small></div>';
+  }
+  if(s===1){
+    h+='<h2>Quando e onde foi?</h2><p class="muted">Uma estimativa já ajuda.</p>'+
+      '<div class="chips inline"><button type="button" class="chip" data-a="when" data-m="0">Agora há pouco</button><button type="button" class="chip" data-a="when" data-m="60">Há 1 hora</button><button type="button" class="chip" data-a="when" data-m="1440">Ontem</button></div>'+
+      '<div class="row">'+fText('Data','date',{type:'date'})+fText('Hora aproximada','time',{type:'time'})+'</div>'+
+      '<div class="row">'+fText('Cidade','city',{ac:'address-level2'})+fSelect('Estado','uf',UFS,'UF')+'</div>'+
+      fText('Rua e número','address',{ph:'Ex.: Av. Atlântica, 1500'})+fText('Ponto de referência','ref',{ph:'Ex.: em frente à padaria'})+
+      fSelect('Tipo de lugar','place',PLACES);
+  }
+  if(s===2){
+    if(c.tipo==='roubo'){
+      h+='<h2>O que você lembra?</h2><p class="muted">Responda só o que souber. Não se esforce para lembrar de tudo.</p>'+
+        '<div class="stack-s"><span style="font-weight:600">Quantas pessoas?</span>'+chips('pessoas',[['1','Uma'],['2','Duas'],['3 ou mais','Três ou mais'],['não sei','Não sei']],true)+'</div>'+
+        '<div class="stack-s"><span style="font-weight:600">Houve arma ou ameaça?</span>'+chips('arma',[['sim','Sim'],['nao','Não'],['nao-sei','Não sei']],true)+'</div>'+
+        fArea('Como eram? (roupa, aparência, algo marcante)','suspeitos')+fText('Como fugiram?','fuga',{ph:'Ex.: de moto, a pé em direção ao centro'})+
+        fArea('Conte com suas palavras (opcional)','story');
+    }else{
+      h+='<h2>Como aconteceu?</h2>'+
+        '<div class="stack-s"><span style="font-weight:600">A bike estava trancada?</span>'+chips('lockState',[['sim','Sim, presa a algo'],['parcial','Só presa a ela mesma'],['nao','Não estava trancada']])+'</div>'+
+        fSelect('Tipo de trava','lockType',['Trava em U','Corrente','Cabo','Cadeado simples','Sem trava'])+
+        '<div class="stack-s"><span style="font-weight:600">Levaram mais alguma coisa?</span>'+fCheck('Capacete','acc.capacete')+fCheck('Luzes','acc.luzes')+fCheck('Ciclocomputador','acc.ciclocomp')+fCheck('Trava','acc.trava')+fCheck('Mochila ou bolsa','acc.mochila')+'</div>'+
+        fArea('Conte com suas palavras (opcional)','story',{ph:'Ex.: deixei por 20 minutos e, quando voltei, só restou o cadeado cortado.'});
+    }
+  }
+  if(s===3){
+    h+='<h2>Sobre a bicicleta</h2><p class="muted">Quanto mais detalhes, mais fácil de reconhecer. Pule o que não souber.</p>';
+    if(S.bikes.length)h+='<div class="stack-s"><span style="font-weight:600">Usar uma bike da garagem</span><div class="chips">'+S.bikes.map(function(g,i){return '<button type="button" class="chip" data-a="usebike" data-i="'+i+'"><span class="dot"></span><span>'+esc(bikeName(g))+'</span></button>';}).join('')+'</div></div>';
+    h+=bikeFields();
+  }
+  if(s===4){
+    h+='<h2>Pistas que podem ajudar</h2>'+
+      '<div class="stack-s"><span style="font-weight:600">Tem câmeras por perto?</span>'+chips('cameras',[['sim','Sim'],['nao','Não que eu saiba'],['nao-sei','Não sei']],true)+'</div>'+
+      (c.cameras==='sim'?fText('Onde?','camerasOnde',{ph:'Ex.: padaria, banco da esquina, portaria do prédio'}):'')+
+      fArea('Testemunhas','testemunhas',{ph:'Alguém viu? Nome, contato ou descrição.'})+
+      fSelect('A bike tinha rastreador?','rastreador',[['nenhum','Não'],['AirTag ou similar','AirTag ou similar'],['GPS com aplicativo','GPS com aplicativo']])+
+      '<div class="stack-s"><span style="font-weight:600">A bike tem seguro?</span>'+chips('seguro',[['sim','Sim'],['nao','Não']],true)+'</div>'+
+      (c.seguro==='sim'?fText('Seguradora','seguradora'):'');
+  }
+  if(s===5){
+    h+='<h2>Como te chamar?</h2><p class="muted">Tudo aqui é opcional. Seu contato só aparece em posts se você permitir.</p>'+
+      fText('Seu nome','contato.nome',{ac:'name'})+fText('Telefone com DDD','contato.tel',{type:'tel',ac:'tel',im:'tel'})+fText('E-mail','contato.email',{type:'email',ac:'email'})+
+      fCheck('Mostrar meu telefone nos posts públicos (por padrão fica escondido)','publico')+
+      fText('Já fez o B.O.? Número do protocolo','bo',{hint:'Se ainda não fez, deixe em branco. O plano ajuda você a fazer.'});
+  }
+  h+='<div class="row" style="margin-top:6px">'+(s>0?'<button class="btn ghost" data-a="back">Voltar</button>':'')+'<button class="btn primary" data-a="next">'+(s===TOTAL_STEPS-1?(c.status==='rascunho'?'Concluir e ver meu plano':'Salvar alterações'):'Continuar')+'</button></div></div>';
+  return h;
+}
+
+/* tela do caso */
+function vCaso(c){
+  EDIT=c;
+  var T=tasks(c),d=T.filter(function(t){return c.done[t.id];}).length;
+  var hrs=hoursSince(c);
+  var h='<div class="stack"><div class="card stack-s"><div class="between"><span class="pill '+(c.tipo==='roubo'?'bad':'warn')+'">'+(c.tipo==='roubo'?'Roubo':'Furto')+'</span>'+(c.status==='recuperada'?'<span class="pill ok">Recuperada</span>':'<span class="pill info">Em andamento</span>')+'</div>'+
+    '<h2>'+esc(bikeName(c))+'</h2><small>'+esc(elapsed(c))+' · '+esc(fmtDate(c))+(c.time?' às '+esc(c.time):'')+' · '+esc([c.city,c.uf].filter(Boolean).join('/'))+'</small>'+
+    '<div id="reg-pill">'+regPill(c)+'</div><div class="progress" aria-hidden="true"><i id="pbar" style="width:'+(T.length?Math.round(d/T.length*100):0)+'%"></i></div><small id="pcount">'+d+' de '+T.length+' ações feitas</small></div>';
+  h+='<div class="seg" role="tablist">'+[['plano','Plano'],['textos','Textos'],['dados','Dados'],['acomp','Acompanhar']].map(function(t){return '<button role="tab" data-a="tab" data-t="'+t[0]+'" aria-selected="'+(caseTab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';
+  if(caseTab==='plano')h+=tPlano(c,T,hrs);
+  if(caseTab==='textos')h+=tTextos(c);
+  if(caseTab==='dados')h+=tDados(c);
+  if(caseTab==='acomp')h+=tAcomp(c);
+  return h+'</div>';
+}
+function tPlano(c,T,hrs){
+  var h='';
+  if(c.status==='recuperada')h+='<div class="callout ok"><strong>Sua bike foi recuperada.</strong>Avise quem ajudou, apague ou atualize os posts e informe a delegacia para atualizar o B.O.</div>';
+  else if(hrs<2)h+='<div class="callout warn"><strong>Primeiras 2 horas</strong>É o melhor momento para agir. Comece pelo que está em "Agora".</div>';
+  else if(hrs<24)h+='<div class="callout"><strong>Ainda dá tempo de agir hoje</strong>Comece pelo B.O. e pelos avisos. Cada passo conta.</div>';
+  else h+='<div class="callout"><strong>Mantenha os avisos ativos</strong>Siga o plano e renove os posts. Anote cada novidade na aba Acompanhar.</div>';
+  if(c.tipo==='roubo'&&c.safe==='nao')h+=emergencyBox();
+  var tiers=[['agora','Agora'],['hoje','Hoje'],['semana','Próximos 7 dias']];
+  tiers.forEach(function(tr){
+    var L=T.filter(function(t){return t.tier===tr[0];});if(!L.length)return;
+    h+='<div class="tier"><h3>'+tr[1]+'</h3><hr></div>';
+    L.forEach(function(t,i){
+      var done=c.done[t.id];
+      h+='<div class="task'+(done?' is-done':'')+'"><button class="tick" data-a="done" data-id="'+t.id+'" role="checkbox" aria-checked="'+(!!done)+'" aria-label="Marcar como feito: '+esc(t.t)+'">'+CHECK+'</button>'+
+        '<details'+(tr[0]==='agora'&&i===0&&!done&&hrs<24?' open':'')+'><summary><b>'+esc(t.t)+'</b><small>'+esc(t.w)+'</small></summary><div class="body"><ul>'+t.how.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+
+        (t.reg?'<div id="reg-box" class="stack-s">'+regBlock(c)+'</div>':'')+
+        (t.bo?fText('Número do protocolo do B.O.','bo',{hint:'Cole aqui quando tiver. Ele entra nos textos automaticamente.'}):'')+
+        (t.tab?'<button class="btn secondary small" style="align-self:flex-start" data-a="goto" data-t="'+t.tab+'"'+(t.anchor?' data-x="'+t.anchor+'"':'')+'>'+(t.tab==='textos'?'Ver texto pronto':'Abrir dados')+'</button>':'')+
+        '</div></details></div>';
+    });
+  });
+  return h;
+}
+function tTextos(c){
+  var h='<p class="muted">Textos prontos com os dados do seu caso. Você pode editar antes de copiar.</p>';
+  allTexts(c).forEach(function(t){
+    if(t.group)h+='<div class="tier"><h3>'+t.group+'</h3><hr></div>';
+    var rows=Math.min(18,Math.max(5,t.body.split('\n').length+2));
+    h+='<div class="card stack-s" id="'+t.id+'"><div class="between"><h3>'+esc(t.title)+'</h3>'+(t.limit?'<small class="num" id="cnt-'+t.id+'">'+t.body.length+'/'+t.limit+'</small>':'')+'</div>'+
+      '<textarea class="copybox" id="ta-'+t.id+'" rows="'+rows+'" aria-label="'+esc(t.title)+'" data-count="'+(t.limit||'')+'" data-cnt="cnt-'+t.id+'">'+esc(t.body)+'</textarea>'+
+      '<div class="row"><button class="btn primary small" data-a="copy" data-ta="ta-'+t.id+'">Copiar</button>'+(t.wa?'<a class="btn secondary small" data-wa="ta-'+t.id+'" href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>':'')+'</div></div>';
+  });
+  return h+'<small>Os posts não incluem seu telefone, a menos que você tenha permitido no passo "Como te chamar".</small>';
+}
+function tDados(c){
+  var b=c.bike,h='<div class="card stack"><div class="between"><h3>Dados do registro</h3><button class="btn secondary small" data-a="editcase">Editar</button></div><dl class="facts">'+
+    fact('Tipo',c.tipo==='roubo'?'Roubo':'Furto')+fact('Quando',fmtDate(c)+(c.time?' às '+c.time:''))+fact('Onde',localStr(c))+fact('Lugar',label(PLACES,c.place))+
+    fact('Bicicleta',bikeDesc(c))+fact('Série',b.serie)+fact('Detalhes',b.carac)+fact('Valor',num(b.valor)?money(num(b.valor)):'')+fact('Câmeras',c.cameras==='sim'?'Sim'+(c.camerasOnde?': '+c.camerasOnde:''):c.cameras==='nao'?'Não':'')+
+    fact('Testemunhas',c.testemunhas)+fact('Rastreador',c.rastreador==='nenhum'?'Não':c.rastreador)+fact('Seguro',c.seguro==='sim'?'Sim'+(c.seguradora?' ('+c.seguradora+')':''):c.seguro==='nao'?'Não':'')+
+    fact('B.O.',c.bo)+fact('Contato',[c.contato.nome,c.contato.tel,c.contato.email].filter(Boolean).join(' · '))+'</dl>'+
+    (b.fotos&&b.fotos.length?'<div class="photos">'+b.fotos.map(function(s,i){return '<figure><img src="'+s+'" alt="Foto '+(i+1)+' da bicicleta"></figure>';}).join('')+'</div>':'')+'</div>';
+  return h;
+}
+function fact(k,v){return v?'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>':'';}
+function tAcomp(c){
+  var h='';
+  if(c.status!=='recuperada')h+='<div class="callout warn"><strong>Se alguém disser que viu sua bike</strong>Não vá sozinho(a) e não confronte ninguém. Peça foto ou link, anote o local e avise a polícia (190). Desconfie de pedidos de dinheiro adiantado.</div>';
+  h+='<div class="card stack"><h3>Anotar novidade</h3><label class="field"><span>Tipo</span><select id="note-k"><option value="pista">Recebi uma pista</option><option value="bo">Novidade no B.O.</option><option value="acao">Fiz uma ação</option><option value="nota">Anotação</option></select></label>'+
+    '<label class="field"><span>O que aconteceu?</span><textarea id="note-t" placeholder="Ex.: loja X disse que viu uma bike parecida"></textarea></label><button class="btn primary" data-a="addnote">Salvar anotação</button></div>';
+  h+='<div class="stack-s"><h3>Linha do tempo</h3>';
+  var L=(c.log||[]).slice().sort(function(a,b){return b.t-a.t;});
+  h+=L.length?'<ul class="tl">'+L.map(function(e){var d=new Date(e.t);return '<li><small class="num">'+pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'</small><div>'+esc(e.txt)+'</div></li>';}).join('')+'</ul>':'<small>Nada ainda.</small>';
+  h+='</div><div class="card stack-s">';
+  h+=c.status==='recuperada'?'<button class="btn secondary block" data-a="reopen">Reabrir caso</button>':'<button class="btn primary block" data-a="recover">Recuperei minha bicicleta</button>';
+  h+=confirmDel?'<div class="callout bad"><strong>Apagar este caso?</strong>Isso remove textos, fotos e anotações deste aparelho e não dá para desfazer.<div class="row" style="margin-top:10px"><button class="btn danger small" data-a="delyes">Apagar</button><button class="btn ghost small" data-a="delno">Cancelar</button></div></div>':'<button class="btn ghost block" data-a="delask">Apagar este caso</button>';
+  return h+'</div>';
+}
+
+/* prevenção */
+function vPrev(){
+  var q=S.quiz||{},answered=Object.keys(q).length,h='<div class="stack"><h2>Evite o próximo furto</h2><p class="muted">Responda 8 perguntas rápidas e veja seu nível de risco, com dicas para reduzi-lo.</p>';
+  QUIZ.forEach(function(Q,qi){
+    h+='<div class="card stack-s"><span style="font-weight:600">'+(qi+1)+'. '+Q.q+'</span><div class="chips">'+Q.o.map(function(o,oi){return '<button type="button" class="chip" data-a="quiz" data-q="'+qi+'" data-i="'+oi+'" aria-pressed="'+(q[qi]===oi)+'"><span class="dot"></span><span>'+o[0]+'</span></button>';}).join('')+'</div></div>';
+  });
+  if(answered===QUIZ.length){
+    var sum=0,max=0,tips=[];
+    QUIZ.forEach(function(Q,qi){sum+=Q.o[q[qi]][1];max+=Q.max;var tp=Q.tip[q[qi]];if(tp)tips.push(tp);});
+    var sc=Math.round(sum/max*10),lv=sc<=3?['Risco baixo','ok']:sc<=6?['Risco médio','warn']:['Risco alto','bad'];
+    h+='<div class="card stack"><div class="between"><div><small>Seu nível de risco</small><div class="score">'+sc+'<small>/10</small></div></div><span class="pill '+lv[1]+'">'+lv[0]+'</span></div>'+
+      (tips.length?'<h3>O que fazer</h3><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'<p>Você já faz o essencial. Mantenha os hábitos.</p>')+
+      '<small>Estimativa baseada só nas suas respostas, não em estatísticas do seu bairro.</small><div class="row"><button class="btn primary" data-a="go" data-to="garagem">Cadastrar minha bike na garagem</button><button class="btn ghost" data-a="quizreset">Refazer</button></div></div>';
+  }else h+='<small>Faltam '+(QUIZ.length-answered)+' respostas.</small>';
+  return h+'</div>';
+}
+
+/* garagem */
+function vGaragem(){
+  var h='<div class="stack"><h2>Garagem</h2><p class="muted">Cadastre sua bike antes de qualquer problema. Gere o certificado com QR Code. Se um dia levarem, o alerta sai em um toque.</p>';
+  if(gdraft){
+    EDIT=gdraft;
+    h+='<div class="card stack"><h3>'+(gIndex>=0?'Editar bike':'Nova bike')+'</h3>'+bikeFields()+'<div class="row"><button class="btn primary" data-a="gsave">Salvar</button><button class="btn ghost" data-a="gcancel">Cancelar</button></div></div>';
+  }else{
+    h+='<button class="btn primary block" data-a="gadd">Adicionar bicicleta</button>';
+    if(!S.bikes.length)h+='<div class="card flat"><p><b>Nenhuma bike cadastrada.</b></p><p class="muted">Foto, marca, modelo e número de série já ajudam muito.</p></div>';
+    S.bikes.forEach(function(g,i){
+      h+='<div class="card stack-s"><div class="between"><div style="min-width:0"><b style="overflow-wrap:anywhere">'+esc(bikeName(g))+'</b><br><small>'+esc([g.bike.cor,g.bike.serie?'série '+g.bike.serie:''].filter(Boolean).join(' · '))+'</small></div></div>'+
+        (g.bike.fotos&&g.bike.fotos.length?'<div class="photos">'+g.bike.fotos.slice(0,3).map(function(s){return '<figure><img src="'+s+'" alt="Foto da bicicleta"></figure>';}).join('')+'</div>':'')+
+        '<div class="row"><button class="btn secondary small" data-a="r_gcert" data-i="'+i+'">'+(gcert===i?'Fechar certificado':'Certificado')+'</button><button class="btn secondary small" data-a="gedit" data-i="'+i+'">Editar</button><button class="btn secondary small" data-a="gdel" data-i="'+i+'">Remover</button></div>'+
+        (gcert===i?'<div class="stack-s">'+certHtml(g,i)+'</div>':'')+
+        '<div class="row"><button class="btn signal small" style="font-size:1.25rem;min-height:52px" data-a="r_gquick" data-i="'+i+'">'+(gquick===i?'Fechar alerta':'Levaram esta bike')+'</button><button class="btn ghost small" data-a="gfurto" data-i="'+i+'">Registrar com detalhes</button></div>'+
+        (gquick===i?'<div class="stack-s">'+quickHtml(g,i)+'</div>':'')+'</div>';
+    });
+  }
+  return h+'</div>';
+}
+
+/* ajuda */
+function vAjuda(){
+  var uf=S.uf||'';
+  var h='<div class="stack"><h2>Ajuda e emergência</h2>'+
+    '<div class="callout bad"><strong>Em perigo agora?</strong>Ligue primeiro. A bicicleta pode esperar.</div>'+
+    '<div class="card stack"><div class="row"><div><small>Polícia Militar</small><a class="big-num" href="tel:190">190</a></div><div><small>SAMU</small><a class="big-num" href="tel:192">192</a></div><div><small>CVV, apoio emocional 24 h</small><a class="big-num" href="tel:188">188</a></div></div><small>Se tocar no número não discar, digite no telefone.</small></div>'+
+    '<div class="card stack"><h3>Furto ou roubo?</h3><p><b>Furto</b>: levaram a bike sem ameaça nem violência contra você. É o caso de bike levada de um bicicletário. Está previsto no art. 155 do Código Penal.</p><p><b>Roubo</b>: houve ameaça, força ou violência. Está no art. 157. É mais grave e merece atenção imediata da polícia.</p></div>'+
+    '<div class="card stack"><h3>Onde fazer o B.O. online</h3><label class="field"><span>Seu estado</span><select data-ufsel="1" id="uf-sel"><option value="">Selecione</option>'+UFS.map(function(u){return '<option'+(u===uf?' selected':'')+'>'+u+'</option>';}).join('')+'</select></label>'+
+    (uf&&DELEG[uf]?'<a class="btn primary" href="'+DELEG[uf]+'" target="_blank" rel="noopener">Abrir delegacia virtual de '+uf+'</a><small>Confirme no site se ele aceita o seu tipo de ocorrência.</small>':uf?'<p class="muted">Pesquise "delegacia virtual" com o nome do seu estado e use apenas sites terminados em .gov.br. Se preferir, vá a uma delegacia.</p>':'')+'</div>'+
+    '<div class="card stack"><h3>Perguntas comuns</h3>'+
+    faq('Preciso da nota fiscal para fazer o B.O.?','Não é obrigatória. Ajuda a comprovar a propriedade e o valor, mas você pode registrar sem ela.')+
+    faq('Posso ir buscar a bike se eu a encontrar?','Não vá sozinho(a). Registre o local, tire fotos, guarde links e avise a polícia (190).')+
+    faq('O Alerta Bike garante que vou recuperar a bike?','Não. O app organiza o registro e aumenta o alcance do aviso, mas não garante resultado nem tem acesso a sistemas policiais.')+
+    faq('Isto substitui um advogado?','Não. Para dúvidas jurídicas, como indenização ou seguro, procure um advogado ou a Defensoria Pública.')+'</div></div>';
+  return h;
+}
+function faq(q,a){return '<details><summary style="font-weight:600;cursor:pointer;padding:6px 0">'+q+'</summary><p class="muted" style="padding:4px 0 8px">'+a+'</p></details>';}
+
+/* privacidade */
+function vPriv(){
+  var json=JSON.stringify(S);
+  var h='<div class="stack"><h2>Privacidade e cópia de segurança</h2>'+
+    '<div class="card stack"><h3>Seus dados</h3><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>Ficam só neste aparelho, neste navegador. Não há conta nem servidor para o seu registro pessoal.</li><li>Não pedimos CPF. Nome, telefone e e-mail são opcionais.</li><li>Posts escondem seu telefone por padrão.</li><li>Fotos são reduzidas e salvas só aqui.</li><li>Só se você enviar o caso ao registro compartilhado, marca, modelo, cor, série, cidade e detalhes únicos ficam públicos na consulta. Nome, telefone, e-mail, B.O. e endereço exato ficam só com as autoridades. As fotos não são enviadas.</li><li>Você pode apagar tudo a qualquer momento, aqui embaixo.</li></ul><small>Limpar os dados do navegador apaga o que está salvo. Guarde uma cópia de segurança.</small></div>'+
+    '<div class="card stack"><h3>Cópia de segurança</h3><p class="muted">Copie este código e guarde onde preferir. Para restaurar, cole abaixo.</p><textarea id="bk" class="copybox" readonly rows="4">'+esc(json)+'</textarea><button class="btn primary" data-a="copy" data-ta="bk">Copiar cópia de segurança</button>'+
+    '<label class="field" style="margin-top:8px"><span>Restaurar a partir de uma cópia</span><textarea id="rs" rows="3" placeholder="Cole aqui o código"></textarea></label><button class="btn secondary" data-a="restore">Restaurar</button><small>Casos que já existem aqui não são sobrescritos.</small></div>'+
+    '<div class="card stack">'+(confirmWipe?'<div class="callout bad"><strong>Apagar tudo?</strong>Remove casos, bikes e fotos deste aparelho. Não dá para desfazer.<div class="row" style="margin-top:10px"><button class="btn danger small" data-a="wipeyes">Apagar tudo</button><button class="btn ghost small" data-a="wipeno">Cancelar</button></div></div>':'<button class="btn ghost block" data-a="wipeask">Apagar todos os meus dados</button>')+'</div></div>';
+  return h;
+}
+
+/* ---------- gerador de QR Code (correção M, versões 1 a 6, modo byte) ---------- */
+var QR_V=[null,{d:16,e:10,b:1},{d:28,e:16,b:1},{d:44,e:26,b:1},{d:64,e:18,b:2},{d:86,e:24,b:2},{d:108,e:16,b:4}];
+var QR_ALIGN=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34]];
+var QR_EXP=null,QR_LOG=null;
+function qrGf(){
+  if(QR_EXP)return;
+  QR_EXP=new Array(512);QR_LOG=new Array(256);
+  var x=1,i;
+  for(i=0;i<255;i++){QR_EXP[i]=x;QR_LOG[x]=i;x<<=1;if(x&256)x^=0x11D;}
+  for(i=255;i<512;i++)QR_EXP[i]=QR_EXP[i-255];
+}
+function qrMul(a,b){return (!a||!b)?0:QR_EXP[QR_LOG[a]+QR_LOG[b]];}
+function qrEcc(data,deg){
+  var g=[1],i,j,k;
+  for(i=0;i<deg;i++){
+    var ng=new Array(g.length+1).fill(0);
+    for(j=0;j<g.length;j++){ng[j]^=g[j];ng[j+1]^=qrMul(g[j],QR_EXP[i]);}
+    g=ng;
+  }
+  var res=new Array(deg).fill(0);
+  for(i=0;i<data.length;i++){
+    var f=data[i]^res[0];
+    res.shift();res.push(0);
+    for(k=0;k<deg;k++)res[k]^=qrMul(g[k+1],f);
+  }
+  return res;
+}
+function qrCount(str,pat){var c=0,i=-1;while((i=str.indexOf(pat,i+1))>=0)c++;return c;}
+function qrPenalty(m,n){
+  var s=0,x,y,run,dark=0,line;
+  for(y=0;y<n;y++){
+    run=1;line='';
+    for(x=0;x<n;x++){
+      line+=m[y][x]?'1':'0';if(m[y][x])dark++;
+      if(x>0){if(m[y][x]===m[y][x-1]){run++;if(run===5)s+=3;else if(run>5)s++;}else run=1;}
+    }
+    s+=40*(qrCount(line,'10111010000')+qrCount(line,'00001011101'));
+  }
+  for(x=0;x<n;x++){
+    run=1;line='';
+    for(y=0;y<n;y++){
+      line+=m[y][x]?'1':'0';
+      if(y>0){if(m[y][x]===m[y-1][x]){run++;if(run===5)s+=3;else if(run>5)s++;}else run=1;}
+    }
+    s+=40*(qrCount(line,'10111010000')+qrCount(line,'00001011101'));
+  }
+  for(y=0;y<n-1;y++)for(x=0;x<n-1;x++){var c=m[y][x];if(c===m[y][x+1]&&c===m[y+1][x]&&c===m[y+1][x+1])s+=3;}
+  var k=Math.ceil(Math.abs(dark*20-n*n*10)/(n*n))-1;
+  if(k>0)s+=k*10;
+  return s;
+}
+function qrMatrix(text){
+  qrGf();
+  var bytes=[],raw=unescape(encodeURIComponent(String(text))),i,j,k;
+  for(i=0;i<raw.length;i++)bytes.push(raw.charCodeAt(i));
+  var v=0;
+  for(k=1;k<=6;k++){if(bytes.length<=QR_V[k].d-2){v=k;break;}}
+  if(!v)return null;
+  var P=QR_V[v],bits=[];
+  function put(val,len){for(var q=len-1;q>=0;q--)bits.push((val>>>q)&1);}
+  put(4,4);put(bytes.length,8);
+  for(i=0;i<bytes.length;i++)put(bytes[i],8);
+  put(0,Math.min(4,P.d*8-bits.length));
+  while(bits.length%8)bits.push(0);
+  var cw=[];
+  for(i=0;i<bits.length;i+=8){var byt=0;for(j=0;j<8;j++)byt=(byt<<1)|bits[i+j];cw.push(byt);}
+  for(var pad=0xEC;cw.length<P.d;pad^=(0xEC^0x11))cw.push(pad);
+  var per=P.d/P.b,blocks=[],eccs=[];
+  for(i=0;i<P.b;i++){var blk=cw.slice(i*per,(i+1)*per);blocks.push(blk);eccs.push(qrEcc(blk,P.e));}
+  var all=[];
+  for(i=0;i<per;i++)for(j=0;j<P.b;j++)all.push(blocks[j][i]);
+  for(i=0;i<P.e;i++)for(j=0;j<P.b;j++)all.push(eccs[j][i]);
+
+  var n=17+4*v,m=[],fn=[];
+  for(i=0;i<n;i++){m.push(new Array(n).fill(false));fn.push(new Array(n).fill(false));}
+  function setF(x,y,val){m[y][x]=!!val;fn[y][x]=true;}
+  for(i=0;i<n;i++){setF(6,i,i%2===0);setF(i,6,i%2===0);}
+  function finder(cx,cy){
+    for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){
+      var d=Math.max(Math.abs(dx),Math.abs(dy)),xx=cx+dx,yy=cy+dy;
+      if(xx>=0&&xx<n&&yy>=0&&yy<n)setF(xx,yy,d!==2&&d!==4);
+    }
+  }
+  finder(3,3);finder(n-4,3);finder(3,n-4);
+  var al=QR_ALIGN[v];
+  for(i=0;i<al.length;i++)for(j=0;j<al.length;j++){
+    if((i===0&&j===0)||(i===0&&j===al.length-1)||(i===al.length-1&&j===0))continue;
+    for(var ay=-2;ay<=2;ay++)for(var ax=-2;ax<=2;ax++)setF(al[i]+ax,al[j]+ay,Math.max(Math.abs(ax),Math.abs(ay))!==1);
+  }
+  function drawFormat(mask){
+    var data=(0<<3)|mask,rem=data<<10,q;
+    for(q=4;q>=0;q--){if((rem>>>(q+10))&1)rem^=0x537<<q;}
+    var fb=((data<<10)|rem)^0x5412;
+    function gb(t){return ((fb>>>t)&1)!==0;}
+    for(q=0;q<=5;q++)setF(8,q,gb(q));
+    setF(8,7,gb(6));setF(8,8,gb(7));setF(7,8,gb(8));
+    for(q=9;q<15;q++)setF(14-q,8,gb(q));
+    for(q=0;q<8;q++)setF(n-1-q,8,gb(q));
+    for(q=8;q<15;q++)setF(8,n-15+q,gb(q));
+    setF(8,n-8,true);
+  }
+  drawFormat(0);
+  var bi=0,right,vert,jj,x,y;
+  for(right=n-1;right>=1;right-=2){
+    if(right===6)right=5;
+    for(vert=0;vert<n;vert++){
+      for(jj=0;jj<2;jj++){
+        x=right-jj;
+        y=(((right+1)&2)===0)?n-1-vert:vert;
+        if(!fn[y][x]&&bi<all.length*8){m[y][x]=((all[bi>>>3]>>>(7-(bi&7)))&1)!==0;bi++;}
+      }
+    }
+  }
+  function mk(mask,x2,y2){
+    switch(mask){
+      case 0:return (x2+y2)%2===0;
+      case 1:return y2%2===0;
+      case 2:return x2%3===0;
+      case 3:return (x2+y2)%3===0;
+      case 4:return (Math.floor(x2/3)+Math.floor(y2/2))%2===0;
+      case 5:return x2*y2%2+x2*y2%3===0;
+      case 6:return (x2*y2%2+x2*y2%3)%2===0;
+      default:return ((x2+y2)%2+x2*y2%3)%2===0;
+    }
+  }
+  function applyMask(mask){for(var yy=0;yy<n;yy++)for(var xx=0;xx<n;xx++){if(!fn[yy][xx]&&mk(mask,xx,yy))m[yy][xx]=!m[yy][xx];}}
+  var best=0,bestP=1e9,mask;
+  for(mask=0;mask<8;mask++){
+    applyMask(mask);drawFormat(mask);
+    var pe=qrPenalty(m,n);
+    if(pe<bestP){bestP=pe;best=mask;}
+    applyMask(mask);
+  }
+  applyMask(best);drawFormat(best);
+  return {n:n,m:m,version:v};
+}
+function qrSvg(q,px){
+  var d='',x,y,N=q.n+8;
+  for(y=0;y<q.n;y++)for(x=0;x<q.n;x++)if(q.m[y][x])d+='M'+x+' '+y+'h1v1h-1z';
+  return '<svg viewBox="-4 -4 '+N+' '+N+'" width="'+px+'" height="'+px+'" shape-rendering="crispEdges" role="img" aria-label="QR Code para consultar o registro desta bicicleta"><rect x="-4" y="-4" width="'+N+'" height="'+N+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+}
+
+/* ---------- registro compartilhado (banco na nuvem) ---------- */
+var db=null,user=null,myId=null,isAdmin=false,dbTried=false,REG=[],regLoaded=false,PEND=[],MINE=[],armed={},restr={};
+var Q={serie:'',marca:'',modelo:'',cor:'',aro:'',cidade:'',uf:'',pal:'',pubf:''};
+var consMode='serie',consSec='consultar',lastSearch=null;
+function norm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function tx(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();}
+function recTitle(r){var t=[r.marca,r.modelo].filter(Boolean).join(' ');return t||'Bicicleta';}
+function fmtD(d){if(!d)return '';var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d;}
+function recId(it){return it.serieNorm&&it.serieNorm.length>=4?it.serieNorm:('r'+it.id);}
+function connText(){return !dbTried?'Conectando...':!db?'Consulta indisponível sem acesso à conta':!regLoaded?'Carregando a base...':REG.length+' registro(s) na base';}
+function unavailableBox(){return '<div class="callout warn"><strong>Consulta indisponível</strong>Não foi possível acessar o banco de dados nesta visualização. Abra o app pela sua conta e tente de novo.</div>';}
+function recPill(r){return r.status==='recuperada'?'<span class="pill ok">Recuperada</span>':'<span class="pill bad">'+(r.tipo==='roubo'?'Roubo':'Furto')+'</span>';}
+function recCard(r,exact){
+  var h='<div class="card stack-s rec'+(r.status==='recuperada'?' rc':'')+'"><div class="between">'+recPill(r)+(exact?'<span class="pill info">Série confere</span>':'')+'</div>'+
+    '<h3>'+esc(recTitle(r))+'</h3>'+(r.serie?'<div class="serial">'+esc(r.serie)+'</div>':'')+
+    '<dl class="facts">'+fact('Cor',r.cor)+fact('Aro',r.aro)+fact('Data',fmtD(r.data))+fact('Local',[r.bairro,r.cidade,r.uf].filter(Boolean).join(', '))+fact('Detalhes',r.carac)+'</dl>';
+  if(isAdmin){
+    var id=esc(r.id);
+    h+='<div class="row"><button class="btn secondary small" data-a="r_restr" data-id="'+id+'">Ver dados restritos</button>'+
+      (r.status!=='recuperada'?'<button class="btn secondary small" data-a="r_recup" data-id="'+id+'">Marcar recuperada</button>':'')+
+      '<button class="btn '+(armed[r.id]?'danger':'ghost')+' small" data-a="r_rem" data-id="'+id+'">'+(armed[r.id]?'Confirmar remoção':'Remover')+'</button></div>'+(restr[r.id]||'');
+  }
+  return h+'</div>';
+}
+function serieHtml(){
+  if(!db)return unavailableBox();
+  var s=norm(Q.serie);
+  if(s.length<4)return '<div class="callout">Digite o número de série completo, ou pelo menos 4 caracteres.</div>';
+  if(!regLoaded)return '<div class="callout">Carregando a base. Toque em Consultar de novo em instantes.</div>';
+  var exact=REG.filter(function(r){return r.serieNorm===s;});
+  var part=s.length>=5?REG.filter(function(r){return r.serieNorm&&r.serieNorm!==s&&(r.serieNorm.indexOf(s)>=0||(r.serieNorm.length>=5&&s.indexOf(r.serieNorm)>=0));}):[];
+  var h='';
+  if(exact.length){
+    var ativo=exact.some(function(r){return r.status!=='recuperada';});
+    h+=ativo?'<div class="callout bad"><strong>Consta registro de furto ou roubo para este número de série.</strong>Não compre. Isso não prova má-fé de quem está com a bike: ela pode ter sido revendida sem que o comprador soubesse. Não confronte ninguém e avise a polícia (190).</div>':
+      '<div class="callout ok"><strong>Esse número consta como bike recuperada.</strong>Confirme com a polícia antes de qualquer decisão.</div>';
+    h+=exact.map(function(r){return recCard(r,true);}).join('');
+  }else{
+    h+='<div class="callout"><strong>Nenhum registro com este número de série.</strong>Isso não garante que a bike seja de origem regular. Peça nota fiscal, confira o número no quadro e desconfie de preço muito baixo.</div>';
+  }
+  if(part.length)h+='<h3>Séries parecidas</h3><small>Confira se não é erro de digitação.</small>'+part.slice(0,10).map(function(r){return recCard(r,false);}).join('');
+  return h;
+}
+function carHtml(){
+  if(!db)return unavailableBox();
+  if(!regLoaded)return '<div class="callout">Carregando a base. Toque em Buscar de novo em instantes.</div>';
+  var q={marca:tx(Q.marca),modelo:tx(Q.modelo),cor:tx(Q.cor),aro:tx(Q.aro),cidade:tx(Q.cidade),uf:Q.uf,pal:tx(Q.pal).split(/[\s,;]+/).filter(function(w){return w.length>2;})};
+  if(!q.marca&&!q.modelo&&!q.cor&&!q.aro&&!q.pal.length)return '<div class="callout">Informe ao menos a marca, o modelo, a cor ou um detalhe único.</div>';
+  var res=REG.map(function(r){
+    var sc=0,m=tx(r.marca),mo=tx(r.modelo),c=tx(r.cor),ca=tx(r.carac);
+    if(q.marca){if(m&&(m.indexOf(q.marca)>=0||q.marca.indexOf(m)>=0))sc+=3;else return null;}
+    if(q.modelo){if(mo&&(mo.indexOf(q.modelo)>=0||q.modelo.indexOf(mo)>=0))sc+=3;else sc-=1;}
+    if(q.cor&&c&&c.indexOf(q.cor)>=0)sc+=2;
+    if(q.aro&&tx(r.aro)===q.aro)sc+=1;
+    if(q.cidade&&tx(r.cidade).indexOf(q.cidade)>=0)sc+=1;
+    if(q.uf&&r.uf===q.uf)sc+=1;
+    q.pal.forEach(function(w){if(ca.indexOf(w)>=0)sc+=2;});
+    return sc>=2?{r:r,sc:sc}:null;
+  }).filter(Boolean).sort(function(a,b){return b.sc-a.sc;}).slice(0,25);
+  return res.length?'<div class="callout warn"><strong>'+res.length+' registro(s) parecido(s)</strong>Características iguais não provam que é a mesma bike. Confira o número de série no quadro.</div>'+res.map(function(x){return recCard(x.r,false);}).join(''):'<div class="callout"><strong>Nada parecido encontrado.</strong>Isso não garante que a bike seja regular. Confira também o número de série.</div>';
+}
+function consResHtml(){return lastSearch===consMode?(consMode==='serie'?serieHtml():carHtml()):'';}
+function pendHtml(){
+  var P=PEND.filter(function(i){return i.status==='pendente';}).sort(function(a,b){return a.createdAt-b.createdAt;});
+  var R=PEND.filter(function(i){return i.status==='publicado'&&i.recuperada;});
+  var h='';
+  if(R.length)h+='<h3>Avisos de recuperação ('+R.length+')</h3>'+R.map(function(it){return '<div class="card stack-s rec rc"><b>'+esc(recTitle(it))+'</b>'+(it.serie?'<div class="serial">'+esc(it.serie)+'</div>':'')+'<small>O(a) dono(a) informou que recuperou a bike. Confirme antes de marcar.</small><button class="btn primary small" data-a="r_recok" data-u="'+esc(it.uid)+'" data-i="'+esc(it.id)+'">Marcar como recuperada</button></div>';}).join('');
+  h+='<h3>Aguardando validação ('+P.length+')</h3>';
+  h+=P.length?P.map(function(it){
+    var c=it.contato||{};
+    return '<div class="card stack-s rec pd"><div class="between"><span class="pill warn">'+(it.tipo==='roubo'?'Roubo':'Furto')+'</span><small>enviado em '+new Date(it.createdAt).toLocaleDateString('pt-BR')+'</small></div><h3>'+esc(recTitle(it))+'</h3>'+(it.serie?'<div class="serial">'+esc(it.serie)+'</div>':'')+
+      '<dl class="facts">'+fact('Cor',it.cor)+fact('Aro',it.aro)+fact('Data',fmtD(it.data))+fact('Local',[it.bairro,it.cidade,it.uf].filter(Boolean).join(', '))+fact('Detalhes',it.carac)+fact('B.O.',it.bo)+fact('Endereço',it.endereco)+fact('Contato',[c.nome,c.tel,c.email].filter(Boolean).join(' · '))+'</dl>'+
+      '<div class="row"><button class="btn primary small" data-a="r_pub" data-u="'+esc(it.uid)+'" data-i="'+esc(it.id)+'">Validar e publicar</button><button class="btn ghost small" data-a="r_rec" data-u="'+esc(it.uid)+'" data-i="'+esc(it.id)+'">Recusar</button></div></div>';}).join(''):'<div class="card flat"><small>Nenhum envio aguardando.</small></div>';
+  return h;
+}
+function pubListHtml(){
+  var f=tx(Q.pubf),L=REG.slice().sort(function(a,b){return (b.publicadoEm||0)-(a.publicadoEm||0);});
+  if(f)L=L.filter(function(r){return tx([r.serie,r.marca,r.modelo,r.cor,r.cidade,r.uf,r.carac].join(' ')).indexOf(f)>=0;});
+  return L.length?L.slice(0,50).map(function(r){return recCard(r,false);}).join(''):'<div class="card flat"><small>'+(REG.length?'Nada encontrado com esse filtro.':'Nenhum registro publicado ainda. Publique o primeiro a partir de um envio.')+'</small></div>';
+}
+function vConsultar(){
+  var h='<div class="stack"><h1 style="font-size:2.3rem">Esta bike tem registro de furto?</h1><p class="muted">Consulte pelo número de série ou pelas características antes de comprar uma usada, ou durante uma abordagem.</p>'+
+    '<small><span class="cdot'+(db&&regLoaded?' on':'')+'"></span><span id="cons-conn">'+esc(connText())+'</span></small>';
+  if(isAdmin)h+='<div class="seg" role="tablist"><button role="tab" data-a="r_sec" data-s="consultar" aria-selected="'+(consSec==='consultar')+'">Consultar</button><button role="tab" data-a="r_sec" data-s="painel" aria-selected="'+(consSec==='painel')+'">Painel de validação</button></div>';
+  if(consSec==='painel'&&isAdmin){
+    h+='<div class="callout"><strong>Painel de validação</strong>Publique os envios válidos e mantenha a base atualizada. Só Editores veem esta área.</div>'+
+      '<div class="card stack-s"><h3>Cópia de segurança</h3><p class="muted">Baixe uma cópia da base, com os dados restritos. Guarde em local seguro: contém nome, telefone e endereço de vítimas.</p><div class="row"><button class="btn secondary small" data-a="r_export" data-f="csv">Exportar planilha (CSV)</button><button class="btn secondary small" data-a="r_export" data-f="json">Exportar cópia completa (JSON)</button></div></div>'+
+      '<div id="pend" class="stack">'+pendHtml()+'</div>'+
+      '<h2>Base publicada</h2><label class="field"><span>Filtrar</span><input id="pub-f" type="text" data-q="pubf" value="'+esc(Q.pubf)+'" placeholder="Série, marca, cidade..."></label><div id="pub" class="stack">'+pubListHtml()+'</div>';
+    return h+'</div>';
+  }
+  h+='<div class="seg" role="tablist"><button role="tab" data-a="r_mode" data-m="serie" aria-selected="'+(consMode==='serie')+'">Por série</button><button role="tab" data-a="r_mode" data-m="car" aria-selected="'+(consMode==='car')+'">Características</button></div>';
+  if(consMode==='serie'){
+    h+='<label class="field"><span>Número de série (quadro)</span><input id="q-serie" class="serialin" type="text" data-q="serie" value="'+esc(Q.serie)+'" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: WTU123456"><small>Fica gravado no quadro, geralmente embaixo, perto do pedal. Espaços e traços são ignorados.</small></label>'+
+      '<button class="btn signal block" data-a="r_search" data-m="serie">Consultar</button>';
+  }else{
+    h+='<div class="row"><label class="field"><span>Marca</span><input id="q-marca" type="text" data-q="marca" value="'+esc(Q.marca)+'" placeholder="Ex.: Caloi"></label><label class="field"><span>Modelo</span><input id="q-modelo" type="text" data-q="modelo" value="'+esc(Q.modelo)+'" placeholder="Ex.: Explorer"></label></div>'+
+      '<div class="row"><label class="field"><span>Cor</span><input id="q-cor" type="text" data-q="cor" value="'+esc(Q.cor)+'"></label><label class="field"><span>Aro</span><input id="q-aro" type="text" data-q="aro" value="'+esc(Q.aro)+'"></label></div>'+
+      '<div class="row"><label class="field"><span>Cidade</span><input id="q-cidade" type="text" data-q="cidade" value="'+esc(Q.cidade)+'"></label><label class="field"><span>Estado</span><select id="q-uf" data-q="uf"><option value="">Todos</option>'+UFS.map(function(u){return '<option'+(Q.uf===u?' selected':'')+'>'+u+'</option>';}).join('')+'</select></label></div>'+
+      '<label class="field"><span>Detalhes que a tornam única</span><input id="q-pal" type="text" data-q="pal" value="'+esc(Q.pal)+'" placeholder="Ex.: adesivo, cesta, selim vermelho"></label>'+
+      '<button class="btn signal block" data-a="r_search" data-m="car">Buscar</button>';
+  }
+  h+='<div id="cons-res" class="stack" aria-live="polite">'+consResHtml()+'</div>'+
+    '<div class="card stack-s"><h3>Antes de comprar uma bike usada</h3><ul class="plain"><li>Confira o número de série no quadro e consulte aqui.</li><li>Peça nota fiscal ou comprovante. Desconfie de preço muito abaixo do mercado.</li><li>Prefira lojas e vendedores conhecidos. Evite negócios com pressa ou em lugares isolados.</li><li>Se aparecer registro, não compre e não confronte o vendedor. Avise a polícia (190).</li></ul><small>Ausência de registro não garante que a bike seja regular: aqui só constam ocorrências informadas e validadas.</small></div>'+
+    '<div class="card flat stack-s"><h3>Levaram a sua?</h3><p class="muted">Registre o caso, gere o texto do B.O. e inclua a bike no registro.</p><button class="btn primary" data-a="newcase">Registrar furto ou roubo</button></div></div>';
+  return h;
+}
+
+/* enviar caso ao registro */
+function regBlock(c){
+  if(!db)return '<div class="callout warn"><small>O registro compartilhado só funciona com acesso à sua conta. Seus dados continuam salvos neste aparelho.</small></div>';
+  if(c.registro){
+    var it=MINE.filter(function(x){return x.id===c.registro.itemId;})[0],st=c.registro.direct?'publicado':(it?it.status:'pendente');
+    var p=st==='publicado'?'<span class="pill ok">Publicado na consulta</span>':st==='recusado'?'<span class="pill bad">Não publicado</span>':'<span class="pill warn">Em análise</span>';
+    return '<div class="stack-s"><div>'+p+'</div><small>Enviado em '+new Date(c.registro.sentAt).toLocaleDateString('pt-BR')+'. '+(st==='pendente'?'Um responsável vai conferir antes de publicar.':st==='recusado'?'Fale com a delegacia se precisar de ajuda.':'Quem consultar o número de série verá o alerta.')+'</small></div>';
+  }
+  var h='<label class="check"><input id="reg-ok" type="checkbox"><span>Confirmo que as informações são verdadeiras e que sou dono(a) ou responsável pela bicicleta. Comunicar um crime que não aconteceu é crime (art. 340 do Código Penal).</span></label>'+
+    '<button class="btn primary" data-a="r_send">Enviar ao registro</button><small>Marca, modelo, cor, número de série, cidade e detalhes únicos ficam públicos na consulta. Nome, telefone, e-mail, B.O. e endereço exato ficam só com as autoridades.</small>';
+  if(isAdmin)h+='<button class="btn secondary" data-a="r_direct">Publicar direto (autoridade)</button>';
+  return h;
+}
+function regPill(c){
+  if(!c||!c.registro)return '';
+  var it=MINE.filter(function(x){return x.id===c.registro.itemId;})[0],st=c.registro.direct?'publicado':(it?it.status:'pendente');
+  return st==='publicado'?'<span class="pill ok">Publicado na consulta</span>':st==='recusado'?'<span class="pill bad">Não publicado</span>':'<span class="pill warn">Em análise</span>';
+}
+function updateRegBox(){var c=caseById(curCase);if(!c)return;var b=$('reg-box');if(b)b.innerHTML=regBlock(c);var g=$('reg-pill');if(g)g.innerHTML=regPill(c);}
+function buildItem(c){
+  var b=c.bike;
+  return {id:uid(),tipo:c.tipo,data:c.date,cidade:c.city,uf:c.uf,bairro:'',marca:b.marca,modelo:b.modelo,cor:b.cor,aro:b.aro==='Não sei'?'':b.aro,serie:(b.serie||'').trim(),serieNorm:norm(b.serie),carac:b.carac,
+    bo:c.bo,endereco:[c.address,c.ref].filter(Boolean).join(' · '),contato:{nome:c.contato.nome,tel:c.contato.tel,email:c.contato.email},obs:'',status:'pendente',createdAt:Date.now()};
+}
+async function publishItem(it,ownerUid){
+  var rid=recId(it);
+  var pub={id:rid,tipo:it.tipo,data:it.data,cidade:it.cidade,uf:it.uf,bairro:it.bairro||'',marca:it.marca,modelo:it.modelo,cor:it.cor,aro:it.aro,serie:it.serie,serieNorm:it.serieNorm,carac:it.carac,status:'ativo',publicadoEm:Date.now()};
+  await db.doc('registros/'+rid).set(pub);
+  await db.doc('restritos/'+rid).set({id:rid,bo:it.bo||'',endereco:it.endereco||'',contato:it.contato||{},obs:it.obs||'',origem:ownerUid||myId||'',publicadoEm:Date.now()});
+  return rid;
+}
+async function regSend(direct,skip){
+  var c=caseById(curCase);if(!c)return;
+  if(!c.city||!c.uf){toast('Informe cidade e estado em Dados > Editar.');return;}
+  if(!c.bike.marca&&!c.bike.serie){toast('Informe ao menos a marca ou o número de série em Dados > Editar.');return;}
+  if(!direct&&!skip&&!($('reg-ok')&&$('reg-ok').checked)){toast('Confirme que as informações são verdadeiras.');return;}
+  var it=buildItem(c);
+  if(direct){await publishItem(it,myId);}
+  else{
+    if(!myId){toast('Entre na sua conta para enviar.');return;}
+    var ref=db.doc('pendentes/'+myId),snap=await ref.get(),patch={};patch[it.id]=it;
+    if(snap.exists)await ref.update({itens:patch});else await ref.set({uid:myId,itens:patch});
+  }
+  c.registro={itemId:it.id,sentAt:Date.now(),direct:!!direct};
+  c.log.push({t:Date.now(),txt:direct?'Publicado direto no registro.':'Enviado ao registro para validação.'});
+  c.done.registro=true;save(true);toast(direct?'Registro publicado.':'Enviado para validação.');
+  rerender();
+}
+function regRecovered(c){
+  if(db&&myId&&c.registro&&!c.registro.direct){var o={};o[c.registro.itemId]={recuperada:true};db.doc('pendentes/'+myId).update({itens:o}).catch(function(){});}
+}
+async function regAction(a,d){
+  if(a==='r_mode'){consMode=d.m;lastSearch=null;rerender();return;}
+  if(a==='r_sec'){consSec=d.s;rerender();return;}
+  if(a==='r_search'){lastSearch=d.m;var o=$('cons-res');if(o)o.innerHTML=consResHtml();return;}
+  if(a==='r_gcert'){gcert=gcert===Number(d.i)?-1:Number(d.i);gquick=-1;rerender();return;}
+  if(a==='r_gquick'){gquick=gquick===Number(d.i)?-1:Number(d.i);gcert=-1;if(gquick>=0){GQ={tipo:'furto',city:S.city||'',uf:S.uf||'',ok:false};}rerender();return;}
+  if(a==='r_gcert_dl'){await certDownload(Number(d.i));return;}
+  if(a==='r_gq_send'){
+    var g=S.bikes[Number(d.i)];
+    if(!g)return;
+    if(!db||!myId){toast('O alerta rápido precisa de acesso à sua conta. Use "Registrar com detalhes".');return;}
+    if(!g.bike.marca&&!g.bike.serie){toast('Edite a bike e informe ao menos a marca ou o número de série.');return;}
+    if(!GQ.city||!GQ.uf){toast('Informe cidade e estado.');return;}
+    if(!GQ.ok){toast('Confirme que as informações são verdadeiras.');return;}
+    var nc=newCase();nc.bike=JSON.parse(JSON.stringify(g.bike));nc.tipo=GQ.tipo;nc.safe='sim';nc.consent=true;nc.city=GQ.city;nc.uf=GQ.uf;nc.status='ativo';nc.step=TOTAL_STEPS-1;
+    nc.log.push({t:Date.now(),txt:'Caso criado por alerta rápido.'});
+    S.cases.push(nc);S.consent=true;S.city=nc.city;S.uf=nc.uf;curCase=nc.id;gquick=-1;save(true);
+    try{await regSend(false,true);}catch(err){toast('O caso foi criado, mas o envio ao registro falhou. Tente de novo pelo plano de ação.');}
+    caseTab='plano';go('caso');return;
+  }
+  if(!db){toast('Registro indisponível sem acesso à sua conta.');return;}
+  try{
+    if(a==='r_export'){await exportData(d.f);}
+    else if(a==='r_send'){await regSend(false);}
+    else if(a==='r_direct'){await regSend(true);}
+    else if(a==='r_pub'){
+      var it=PEND.filter(function(x){return x.uid===d.u&&x.id===d.i;})[0];if(!it)return;
+      var rid=await publishItem(it,it.uid),o1={};o1[it.id]={status:'publicado',rid:rid};
+      await db.doc('pendentes/'+it.uid).update({itens:o1});toast('Publicado.');
+    }else if(a==='r_rec'){var o2={};o2[d.i]={status:'recusado'};await db.doc('pendentes/'+d.u).update({itens:o2});toast('Envio recusado.');}
+    else if(a==='r_restr'){
+      var s=await db.doc('restritos/'+d.id).get(),v=s.exists?s.data():null,c=v&&v.contato||{};
+      restr[d.id]=v?'<div class="callout"><strong>Dados restritos</strong><dl class="facts">'+fact('B.O.',v.bo)+fact('Endereço',v.endereco)+fact('Contato',[c.nome,c.tel,c.email].filter(Boolean).join(' · '))+fact('Obs.',v.obs)+'</dl></div>':'<div class="callout"><small>Sem dados restritos para este registro.</small></div>';
+      var u=$('pub');if(u)u.innerHTML=pubListHtml();
+      var rs=$('cons-res');if(rs)rs.innerHTML=consResHtml();
+    }else if(a==='r_recup'){await db.doc('registros/'+d.id).update({status:'recuperada',recuperadaEm:Date.now()});toast('Marcado como recuperada.');}
+    else if(a==='r_recok'){
+      var it2=PEND.filter(function(x){return x.uid===d.u&&x.id===d.i;})[0];if(!it2)return;
+      await db.doc('registros/'+(it2.rid||recId(it2))).update({status:'recuperada',recuperadaEm:Date.now()});
+      var o3={};o3[it2.id]={recuperada:false};await db.doc('pendentes/'+it2.uid).update({itens:o3});toast('Marcado como recuperada.');
+    }else if(a==='r_rem'){
+      if(!armed[d.id]){armed[d.id]=true;onDbUpdate();return;}
+      await db.doc('registros/'+d.id).delete();await db.doc('restritos/'+d.id).delete();delete armed[d.id];toast('Registro removido.');
+    }
+  }catch(err){toast(err&&err.code==='invalid_argument'?'Seu acesso é só de leitura. Peça acesso de Colaborador ao responsável.':'Não foi possível concluir agora. Tente de novo.');}
+}
+function csvCell(v){
+  var t=String(v==null?'':v).replace(/\r?\n/g,' ');
+  if(/^[=+\-@\t]/.test(t))t="'"+t;
+  return '"'+t.replace(/"/g,'""')+'"';
+}
+async function exportData(fmt){
+  if(!isAdmin){toast('Só Editores podem exportar.');return;}
+  var dl=null;
+  try{dl=await window.claude.use('downloads');}catch(e){dl=null;}
+  if(!dl){toast('Download indisponível nesta visualização.');return;}
+  var snap=await db.collection('restritos').limit(1000).get(),R={};
+  snap.docs.forEach(function(d){R[d.id]=d.data();});
+  var stamp=todayStr(),data,name;
+  if(fmt==='json'){
+    data=JSON.stringify({exportadoEm:new Date().toISOString(),registros:REG,restritos:R,envios:PEND},null,2);
+    name='alerta-bike-copia-'+stamp+'.json';
+  }else{
+    var cols=['id','status','tipo','data','uf','cidade','bairro','marca','modelo','cor','aro','serie','carac','publicadoEm','recuperadaEm','bo','endereco','contato_nome','contato_tel','contato_email','obs'];
+    var rows=[cols.join(',')];
+    REG.forEach(function(r){
+      var x=R[r.id]||{},c=x.contato||{};
+      var v=[r.id,r.status,r.tipo,r.data,r.uf,r.cidade,r.bairro,r.marca,r.modelo,r.cor,r.aro,r.serie,r.carac,r.publicadoEm?new Date(r.publicadoEm).toISOString():'',r.recuperadaEm?new Date(r.recuperadaEm).toISOString():'',x.bo,x.endereco,c.nome,c.tel,c.email,x.obs];
+      rows.push(v.map(csvCell).join(','));
+    });
+    data='\ufeff'+rows.join('\r\n');
+    name='alerta-bike-registros-'+stamp+'.csv';
+  }
+  if(!REG.length&&fmt!=='json'){toast('A base está vazia. Nada para exportar.');return;}
+  try{await dl.save({filename:name,data:data});toast('Arquivo pronto.');}
+  catch(e){toast(e&&e.code==='declined'?'Download cancelado.':'Não foi possível baixar agora.');}
+}
+function onDbUpdate(){
+  var r=(location.hash||'').replace('#','')||'home';
+  if(r.indexOf('verificar-')===0)r='consultar';
+  if(r==='consultar'){
+    var o=$('cons-res');if(o)o.innerHTML=consResHtml();
+    var p=$('pend');if(p)p.innerHTML=pendHtml();
+    var u=$('pub');if(u)u.innerHTML=pubListHtml();
+    var cn=$('cons-conn');if(cn)cn.textContent=connText();
+  }
+  if(r==='caso')updateRegBox();
+  if(r==='garagem'&&gcert>=0)rerender();
+}
+async function initDb(){
+  try{db=await window.claude.use('db');}catch(e){db=null;}
+  try{user=await window.claude.use('user');}catch(e){user=null;}
+  dbTried=true;
+  if(db&&user){
+    try{myId=await user.id();}catch(e){myId=null;}
+    try{isAdmin=!!(await user.canEdit());}catch(e){isAdmin=false;}
+  }
+  var r=(location.hash||'').replace('#','')||'home';
+  if(r==='consultar'||r==='caso')rerender();
+  if(!db)return;
+  db.collection('registros').limit(1000).onSnapshot(function(s){
+    REG=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});regLoaded=true;onDbUpdate();
+  },function(){});
+  if(myId)db.doc('pendentes/'+myId).onSnapshot(function(s){
+    var d=s.exists?s.data():null,m=[];
+    if(d&&d.itens)Object.keys(d.itens).forEach(function(k){m.push(d.itens[k]);});
+    MINE=m;onDbUpdate();
+  },function(){});
+  if(isAdmin)db.collection('pendentes').onSnapshot(function(s){
+    var P=[];
+    s.docs.forEach(function(d){var v=d.data();if(v&&v.itens)Object.keys(v.itens).forEach(function(k){var it=Object.assign({},v.itens[k]);it.uid=d.id;P.push(it);});});
+    PEND=P;onDbUpdate();
+  },function(){});
+}
+
+/* ---------- certificado com QR Code e alerta rápido ---------- */
+var BASE='https://claude.ai/artifact/Fwj1NDNqtW8NHXe2j9QUJj';
+var gcert=-1,gquick=-1,GQ={tipo:'furto',city:'',uf:'',ok:false};
+function verifyUrl(b){var sn=norm(b.serie);return sn?BASE+'#verificar-'+sn:'';}
+function certStatus(b){
+  var sn=norm(b.serie);
+  if(!sn||!db||!regLoaded)return '';
+  var hit=REG.filter(function(r){return r.serieNorm===sn&&r.status!=='recuperada';}).length;
+  return hit?'<span class="pill bad">Consta registro de furto ou roubo</span>':'<span class="pill ok">Sem registro de furto na base</span>';
+}
+function certHtml(g,i){
+  var b=g.bike,url=verifyUrl(b),q=url?qrMatrix(url):null,sn=norm(b.serie);
+  if(!sn)return '<div class="callout warn"><strong>Falta o número de série</strong>O certificado precisa dele para gerar o QR Code. Toque em Editar e preencha o campo.</div>';
+  var d=new Date();
+  var h='<div class="cert"><div class="between"><b class="cert-brand">Alerta Bike</b><small class="cert-s">Certificado de registro</small></div>'+
+    '<h3 class="cert-t">'+esc(recTitle(b))+'</h3>'+
+    '<dl class="facts cert-f">'+fact('Série',b.serie)+fact('Tipo',label(BIKETYPES,b.tipo))+fact('Cor',b.cor)+fact('Aro',b.aro&&b.aro!=='Não sei'?b.aro:'')+fact('Detalhes',b.carac)+fact('Emitido em',pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear())+'</dl>'+
+    (q?'<div class="cert-q">'+qrSvg(q,176)+'<small class="cert-s">Aponte a câmera para consultar o registro desta bicicleta pelo número de série.</small></div>':'<div class="callout warn"><small>O endereço do QR Code ficou longo demais. Encurte o número de série.</small></div>')+
+    '<small class="cert-s">Declaração do(a) proprietário(a), emitida pelo Alerta Bike. Não substitui nota fiscal nem documento oficial, e o QR Code mostra só se há registro de furto ou roubo.</small></div>';
+  h+='<div class="row">'+(certStatus(b)?'<div>'+certStatus(b)+'</div>':'')+(q?'<button class="btn primary small" data-a="r_gcert_dl" data-i="'+i+'">Baixar imagem (PNG)</button>':'')+'</div>';
+  return h;
+}
+function quickHtml(g,i){
+  var h='<div class="callout warn"><strong>Alerta rápido</strong>Cria o caso com os dados desta bike e envia ao registro de furtos. Depois você completa o resto no plano de ação.</div>'+
+    '<div class="row"><label class="field"><span>O que aconteceu?</span><select id="gq-tipo" data-g="tipo"><option value="furto"'+(GQ.tipo==='furto'?' selected':'')+'>Furto (sem ameaça)</option><option value="roubo"'+(GQ.tipo==='roubo'?' selected':'')+'>Roubo (com ameaça ou violência)</option></select></label></div>'+
+    (GQ.tipo==='roubo'?roubaBox():'')+
+    '<div class="row"><label class="field"><span>Cidade</span><input id="gq-city" type="text" data-g="city" value="'+esc(GQ.city)+'"></label><label class="field"><span>Estado</span><select id="gq-uf" data-g="uf"><option value="">UF</option>'+UFS.map(function(u){return '<option'+(GQ.uf===u?' selected':'')+'>'+u+'</option>';}).join('')+'</select></label></div>'+
+    '<label class="check"><input id="gq-ok" type="checkbox" data-g="ok"'+(GQ.ok?' checked':'')+'><span>Confirmo que as informações são verdadeiras e que sou dono(a) ou responsável pela bicicleta. Comunicar um crime que não aconteceu é crime (art. 340 do Código Penal).</span></label>'+
+    '<button class="btn signal" data-a="r_gq_send" data-i="'+i+'">Enviar alerta agora</button>';
+  return h;
+}
+function wrapText(x,t,maxW){
+  var w=String(t||'').split(/\s+/),lines=[],cur='';
+  w.forEach(function(p){var test=cur?cur+' '+p:p;if(x.measureText(test).width>maxW&&cur){lines.push(cur);cur=p;}else cur=test;});
+  if(cur)lines.push(cur);
+  return lines;
+}
+function loadImg(src){return new Promise(function(res){var im=new Image();im.onload=function(){res(im);};im.onerror=function(){res(null);};im.src=src;});}
+async function certDownload(i){
+  var g=S.bikes[i];if(!g)return;
+  var b=g.bike,url=verifyUrl(b),q=url?qrMatrix(url):null;
+  if(!q){toast('Preencha o número de série para gerar o certificado.');return;}
+  var dl=null;try{dl=await window.claude.use('downloads');}catch(e){dl=null;}
+  if(!dl){toast('Download indisponível nesta visualização.');return;}
+  var W=900,H=1480,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var x=cv.getContext('2d');
+  x.fillStyle='#FFFFFF';x.fillRect(0,0,W,H);
+  x.fillStyle='#FFC72C';x.fillRect(0,0,W,26);
+  x.strokeStyle='#0D1824';x.lineWidth=4;x.strokeRect(24,50,W-48,H-74);
+  x.fillStyle='#0D1824';x.textBaseline='top';
+  x.font="700 60px 'Barlow Condensed','Arial Narrow',Arial,sans-serif";x.fillText('ALERTA BIKE',64,92);
+  x.font="600 34px Barlow,Arial,sans-serif";x.fillText('Certificado de registro da bicicleta',64,166);
+  var d=new Date(),rows=[['Bicicleta',recTitle(b)],['Número de série',b.serie],['Tipo',label(BIKETYPES,b.tipo)],['Cor',b.cor],['Aro',b.aro&&b.aro!=='Não sei'?b.aro:''],['Detalhes',b.carac],['Emitido em',pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()]];
+  var y=240;
+  rows.forEach(function(r){
+    if(!r[1])return;
+    x.fillStyle='#566574';x.font="500 24px Barlow,Arial,sans-serif";x.fillText(r[0].toUpperCase(),64,y);y+=32;
+    x.fillStyle='#0D1824';x.font=(r[0]==='Número de série'?"500 34px 'IBM Plex Mono',monospace":"600 32px Barlow,Arial,sans-serif");
+    wrapText(x,r[1],W-128).slice(0,2).forEach(function(l){x.fillText(l,64,y);y+=40;});
+    y+=14;
+  });
+  var top=Math.max(y+20,700),box=380;
+  var im=g.bike.fotos&&g.bike.fotos[0]?await loadImg(g.bike.fotos[0]):null;
+  if(im){
+    var k=Math.max(box/im.width,box/im.height),sw=box/k,sh=box/k;
+    x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,64,top,box,box);
+    x.strokeStyle='#D3DAE1';x.lineWidth=2;x.strokeRect(64,top,box,box);
+  }else{
+    x.fillStyle='#F5F7F9';x.fillRect(64,top,box,box);x.fillStyle='#566574';x.font="500 28px Barlow,Arial,sans-serif";x.fillText('Sem foto',64+box/2-50,top+box/2-14);
+  }
+  var s=Math.floor(box/(q.n+8)),qs=(q.n+8)*s,qx=W-64-qs,qy=top;
+  x.fillStyle='#FFFFFF';x.fillRect(qx,qy,qs,qs);x.fillStyle='#000000';
+  for(var r=0;r<q.n;r++)for(var c=0;c<q.n;c++)if(q.m[r][c])x.fillRect(qx+(c+4)*s,qy+(r+4)*s,s,s);
+  x.fillStyle='#0D1824';x.font="500 24px Barlow,Arial,sans-serif";
+  wrapText(x,'Aponte a câmera para consultar se esta bicicleta tem registro de furto ou roubo.',qs).forEach(function(l,idx){x.fillText(l,qx,qy+qs+16+idx*30);});
+  x.fillStyle='#566574';x.font="400 22px Barlow,Arial,sans-serif";
+  wrapText(x,'Declaração do(a) proprietário(a), emitida pelo Alerta Bike. Não substitui nota fiscal nem documento oficial. O QR Code mostra apenas se há registro de furto ou roubo para o número de série.',W-128).forEach(function(l,idx){x.fillText(l,64,H-130+idx*30);});
+  var blob=await new Promise(function(res){cv.toBlob(res,'image/png');});
+  try{await dl.save({filename:'certificado-alerta-bike-'+norm(b.serie)+'.png',data:blob});toast('Certificado pronto.');}
+  catch(e){toast(e&&e.code==='declined'?'Download cancelado.':'Não foi possível baixar agora.');}
+}
+
+/* ---------- roteamento ---------- */
+var NAV=[['home','Início','home'],['consultar','Consultar','search'],['casos','Casos','list'],['prevencao','Prevenção','shield'],['garagem','Garagem','bike'],['ajuda','Ajuda','phone']];
+function route(keep){
+  var r=(location.hash||'').replace('#','')||'home',c,y=window.scrollY;
+  if(r.indexOf('verificar-')===0){Q.serie=r.slice(10).replace(/[^A-Za-z0-9]/g,'');consMode='serie';lastSearch='serie';consSec='consultar';r='consultar';}
+  if(['home','novo','caso','casos','consultar','prevencao','garagem','ajuda','privacidade'].indexOf(r)<0)r='home';
+  var html='';
+  if(r==='home')html=vHome();
+  else if(r==='casos')html=vCasos();
+  else if(r==='consultar')html=vConsultar();
+  else if(r==='prevencao')html=vPrev();
+  else if(r==='garagem'){html=vGaragem();}
+  else if(r==='ajuda')html=vAjuda();
+  else if(r==='privacidade')html=vPriv();
+  else if(r==='novo'){c=caseById(curCase);if(!c||c.status==='ativo'&&!c._edit){c=c&&c._edit?c:null;}
+    if(!c){location.hash='#casos';return;}
+    html=vWizard(c);}
+  else if(r==='caso'){c=caseById(curCase);if(!c||c.status==='rascunho'){location.hash='#casos';return;}html=vCaso(c);}
+  V.innerHTML=html;
+  var cur=r==='novo'||r==='caso'?'casos':r;
+  $('nav').innerHTML=NAV.map(function(n){return '<a href="#'+n[0]+'"'+(n[0]===cur?' aria-current="page"':'')+'>'+ic(n[2])+n[1]+'</a>';}).join('');
+  if(keep)window.scrollTo(0,y);else window.scrollTo(0,0);
+}
+function go(h){if(location.hash==='#'+h)route();else location.hash='#'+h;}
+function rerender(){route(true);}
+
+/* ---------- eventos ---------- */
+function onField(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.f&&EDIT){
+    set(EDIT,t.dataset.f,t.type==='checkbox'?t.checked:t.value);
+    if(EDIT.id)save();
+    if(t.dataset.f==='consent'&&t.checked){S.consent=true;save();}
+    if(t.dataset.f==='bo'&&caseTab==='plano'&&location.hash==='#caso'){/* mantém texto no campo */}
+  }
+  if(t.dataset&&t.dataset.g){GQ[t.dataset.g]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.g==='tipo')rerender();}
+  if(t.dataset&&t.dataset.q){Q[t.dataset.q]=t.value;if(t.dataset.q==='pubf'){var pu=$('pub');if(pu)pu.innerHTML=pubListHtml();}}
+  if(t.dataset&&t.dataset.cnt){var el=$(t.dataset.cnt);if(el)el.textContent=t.value.length+'/'+t.dataset.count;}
+  if(t.dataset&&t.dataset.ufsel){S.uf=t.value;save();rerender();}
+}
+document.addEventListener('input',onField);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='q-serie'){regAction('r_search',{m:'serie'});}});
+document.addEventListener('change',function(e){
+  onField(e);
+  var t=e.target;
+  if(t.id==='photo-in'&&EDIT){addPhotos(t.files,EDIT,function(){if(EDIT.id)save(true);rerender();});}
+});
+function copyText(id){
+  var ta=$(id);if(!ta)return;
+  var done=function(){toast('Copiado');};
+  var fb=function(){ta.focus();ta.select();try{if(document.execCommand('copy'))done();else toast('Texto selecionado. Use copiar no seu teclado.');}catch(x){toast('Texto selecionado. Use copiar no seu teclado.');}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,fb);else fb();
+}
+function stepOK(c){
+  if(c.step===0){
+    if(!c.safe){toast('Diga se você está bem.');return false;}
+    if(!c.tipo){toast('Escolha furto ou roubo.');return false;}
+    if(!c.consent){toast('Marque que você entendeu para continuar.');return false;}
+  }
+  return true;
+}
+document.addEventListener('click',function(e){
+  var w=e.target.closest('[data-wa]');
+  if(w){var ta=$(w.dataset.wa);w.href='https://wa.me/?text='+encodeURIComponent(ta.value);return;}
+  var b=e.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,c=caseById(curCase),d=b.dataset;
+  if(a.indexOf('r_')===0){regAction(a,d);return;}
+  if(a==='go'){go(d.to);return;}
+  if(a==='newcase'){var n=newCase();S.cases.push(n);curCase=n.id;save(true);go('novo');return;}
+  if(a==='continue'){curCase=d.id;go('novo');return;}
+  if(a==='opencase'){curCase=d.id;caseTab='plano';confirmDel=false;go('caso');return;}
+  if(a==='set'&&EDIT){set(EDIT,d.p,d.v);if(EDIT.id)save();rerender();return;}
+  if(a==='when'&&c){var t=new Date(Date.now()-Number(d.m)*60000);c.date=todayStr(t);if(d.m!=='1440')c.time=timeStr(t);save();rerender();return;}
+  if(a==='next'&&c){
+    if(!stepOK(c))return;
+    if(c.step<TOTAL_STEPS-1){c.step++;save(true);rerender();window.scrollTo(0,0);return;}
+    S.city=c.city||S.city;S.uf=c.uf||S.uf;
+    if(c.status==='rascunho'){c.status='ativo';c.log.push({t:Date.now(),txt:'Caso registrado.'});}
+    else {c.log.push({t:Date.now(),txt:'Dados atualizados.'});}
+    delete c._edit;caseTab='plano';save(true);go('caso');return;
+  }
+  if(a==='back'&&c){c.step=Math.max(0,c.step-1);save();rerender();window.scrollTo(0,0);return;}
+  if(a==='usebike'&&c){c.bike=JSON.parse(JSON.stringify(S.bikes[Number(d.i)].bike));save(true);rerender();toast('Dados da bike preenchidos');return;}
+  if(a==='rmphoto'&&EDIT){EDIT.bike.fotos.splice(Number(d.i),1);if(EDIT.id)save(true);rerender();return;}
+  if(a==='editcase'&&c){c.step=1;c._edit=true;save();go('novo');return;}
+  if(a==='tab'){caseTab=d.t;rerender();window.scrollTo(0,0);return;}
+  if(a==='goto'){caseTab=d.t;rerender();if(d.x){var el=$(d.x);if(el)el.scrollIntoView();}else window.scrollTo(0,0);return;}
+  if(a==='done'&&c){
+    c.done[d.id]=!c.done[d.id];save();
+    var row=b.closest('.task');row.classList.toggle('is-done',!!c.done[d.id]);b.setAttribute('aria-checked',String(!!c.done[d.id]));
+    var T=tasks(c),n=T.filter(function(t){return c.done[t.id];}).length;
+    $('pbar').style.width=(T.length?Math.round(n/T.length*100):0)+'%';$('pcount').textContent=n+' de '+T.length+' ações feitas';return;
+  }
+  if(a==='copy'){copyText(d.ta);return;}
+  if(a==='addnote'&&c){
+    var tx=$('note-t').value.trim();if(!tx){toast('Escreva a anotação.');return;}
+    var k=$('note-k');var pre={pista:'Pista: ',bo:'B.O.: ',acao:'Ação: ',nota:''}[k.value];
+    c.log.push({t:Date.now(),txt:pre+tx});save(true);rerender();toast('Anotação salva');return;
+  }
+  if(a==='recover'&&c){c.status='recuperada';regRecovered(c);c.log.push({t:Date.now(),txt:'Bicicleta recuperada.'});save(true);rerender();window.scrollTo(0,0);return;}
+  if(a==='reopen'&&c){c.status='ativo';c.log.push({t:Date.now(),txt:'Caso reaberto.'});save(true);rerender();return;}
+  if(a==='delask'){confirmDel=true;rerender();return;}
+  if(a==='delno'){confirmDel=false;rerender();return;}
+  if(a==='delyes'&&c){S.cases=S.cases.filter(function(x){return x.id!==c.id;});curCase=null;confirmDel=false;save(true);go('casos');toast('Caso apagado');return;}
+  if(a==='quiz'){S.quiz=S.quiz||{};S.quiz[d.q]=Number(d.i);save();rerender();return;}
+  if(a==='quizreset'){S.quiz={};save();rerender();window.scrollTo(0,0);return;}
+  if(a==='gadd'){gdraft={id:uid(),bike:newBike()};gIndex=-1;rerender();return;}
+  if(a==='gedit'){gIndex=Number(d.i);gdraft=JSON.parse(JSON.stringify(S.bikes[gIndex]));rerender();window.scrollTo(0,0);return;}
+  if(a==='gcancel'){gdraft=null;gIndex=-1;rerender();return;}
+  if(a==='gsave'){if(gIndex>=0)S.bikes[gIndex]=gdraft;else S.bikes.push(gdraft);gdraft=null;gIndex=-1;save(true);rerender();window.scrollTo(0,0);toast('Bike salva na garagem');return;}
+  if(a==='gdel'){S.bikes.splice(Number(d.i),1);gcert=-1;gquick=-1;save(true);rerender();return;}
+  if(a==='gfurto'){var n2=newCase();n2.bike=JSON.parse(JSON.stringify(S.bikes[Number(d.i)].bike));S.cases.push(n2);curCase=n2.id;save(true);go('novo');return;}
+  if(a==='restore'){
+    try{
+      var o=JSON.parse($('rs').value),added=0;
+      if(!o||!Array.isArray(o.cases))throw 0;
+      o.cases.forEach(function(x){if(x&&x.id&&!caseById(x.id)){S.cases.push(x);added++;}});
+      (o.bikes||[]).forEach(function(g){if(g&&g.id&&!S.bikes.some(function(y){return y.id===g.id;}))S.bikes.push(g);});
+      save(true);rerender();toast(added+' caso(s) restaurado(s)');
+    }catch(x){toast('Esse código não parece uma cópia válida.');}
+    return;
+  }
+  if(a==='wipeask'){confirmWipe=true;rerender();return;}
+  if(a==='wipeno'){confirmWipe=false;rerender();return;}
+  if(a==='wipeyes'){S=blank();curCase=null;confirmWipe=false;try{localStorage.removeItem(KEY);}catch(x){}go('home');toast('Dados apagados');return;}
+});
+window.addEventListener('hashchange',function(){route();});
+route();
+initDb();
+})();
+</script>
+
+</body></html>
