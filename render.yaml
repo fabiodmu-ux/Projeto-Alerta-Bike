@@ -1,16 +1,21 @@
 services:
-    - type: web
+  - type: web
     name: alerta-bike-api
     env: python
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
-            - key: PYTHON_VERSION
+      - key: PYTHON_VERSION
         value: 3.12.0
-            - key: DATABASE_URL
-        value: sqlite:///./alerta_bike.db
-            - key: ALLOWED_ORIGINS
+      # Produção usa PostgreSQL gerenciado (Neon, Supabase ou Render Postgres).
+      # sync: false = o valor é colado manualmente no painel do Render e nunca
+      # fica no repositório. Passo a passo em SETUP.md ("Banco de dados em produção").
+      # NÃO volte para sqlite:// aqui: o disco do Render é temporário e os
+      # dados se perdem a cada deploy/reinício.
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
         value: https://fabiodmu-ux.github.io
-            - key: SECRET_KEY
+      - key: SECRET_KEY
         sync: false
