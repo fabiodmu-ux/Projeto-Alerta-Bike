@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
-from app.database import Base, _create_engine, get_db
+from app.database import Base, _create_engine, get_db, normalize_database_url
 from app.routers.auth import router as auth_router
 
 
@@ -35,3 +35,21 @@ def test_registro_com_sqlite_em_memoria_compartilha_banco_com_worker():
     finally:
         Base.metadata.drop_all(test_engine)
         test_engine.dispose()
+
+
+def test_normaliza_url_postgres_para_driver_psycopg():
+    # Provedores (Neon, Supabase, Render, Heroku) entregam postgres:// ou
+    # postgresql://; o SQLAlchemy precisa do driver explícito.
+    assert normalize_database_url(
+        "postgres://usuario:senha@host:5432/banco?sslmode=require"
+    ) == "postgresql+psycopg://usuario:senha@host:5432/banco?sslmode=require"
+    assert normalize_database_url(
+        "postgresql://usuario:senha@host/banco"
+    ) == "postgresql+psycopg://usuario:senha@host/banco"
+
+
+def test_normalizacao_nao_mexe_em_sqlite_nem_em_url_ja_com_driver():
+    assert normalize_database_url("sqlite:///./alerta_bike.db") == "sqlite:///./alerta_bike.db"
+    assert normalize_database_url(
+        "postgresql+psycopg://usuario:senha@host/banco"
+    ) == "postgresql+psycopg://usuario:senha@host/banco"
