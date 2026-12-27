@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prevenção, certificado e registro guiado — Alerta Bike</title>
+  <meta name="description" content="Questionário de risco, certificado da bicicleta com QR Code e registro guiado de furto ou roubo com textos prontos.">
+  <link rel="stylesheet" href="css/glorious.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">Alerta Bike</a>
+      <nav aria-label="Seções desta página">
+        <ul class="nav-list">
+          <li><a href="#prevencao">Prevenção</a></li>
+          <li><a href="#certificado">Certificado</a></li>
+          <li><a href="#registro">Registro guiado</a></li>
+          <li><a href="index.html">Voltar ao início</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="wrap">
+    <div class="intro">
+      <h1>Proteja sua bike — e saiba o que fazer se levarem</h1>
+      <p>Três ferramentas nesta página: um questionário rápido de risco, um certificado imprimível com QR Code para a consulta pública e um registro guiado que monta textos prontos para o boletim de ocorrência e para divulgar o alerta.</p>
+      <p class="notice"><strong>Importante:</strong> esta página orienta e organiza, mas <strong>não substitui o boletim de ocorrência (B.O.)</strong> nem a polícia. Os dados que você digitar aqui ficam salvos apenas neste aparelho (no navegador), sem envio para servidor.</p>
+    </div>
+
+    <!-- ============ 1. Prevenção ============ -->
+    <section id="prevencao" aria-labelledby="prevencao-titulo" class="panel">
+      <h2 id="prevencao-titulo">Prevenção: qual é o seu risco?</h2>
+      <p>Responda às 8 perguntas e veja seu nível de risco, de 0 a 10, com recomendações só para os pontos que pesaram na nota.</p>
+      <form id="quiz-form" novalidate>
+        <div id="quiz-perguntas"></div>
+        <p id="quiz-faltam" class="muted" role="status" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" id="quiz-refazer" class="btn btn-ghost" hidden>Refazer questionário</button>
+        </div>
+      </form>
+      <div id="quiz-resultado" class="quiz-result" hidden tabindex="-1" aria-live="polite"></div>
+      <noscript><p class="notice">Ative o JavaScript para responder ao questionário.</p></noscript>
+    </section>
+
+    <!-- ============ 2. Certificado ============ -->
+    <section id="certificado" aria-labelledby="certificado-titulo" class="panel">
+      <h2 id="certificado-titulo">Certificado da bicicleta com QR Code</h2>
+      <p>Preencha os dados da sua bike e gere um certificado imprimível. O QR Code aponta para a consulta pública pelo chassi/número de série, para qualquer pessoa conferir se há alerta registrado.</p>
+
+      <form id="cert-form" class="form-grid">
+        <div class="field">
+          <label for="cert-marca">Marca</label>
+          <input id="cert-marca" name="marca" type="text" autocomplete="off" placeholder="Ex.: Caloi, Trek, Specialized">
+        </div>
+        <div class="field">
+          <label for="cert-modelo">Modelo</label>
+          <input id="cert-modelo" name="modelo" type="text" autocomplete="off" placeholder="Ex.: Marlin 7">
+        </div>
+        <div class="field">
+          <label for="cert-cor">Cor</label>
+          <input id="cert-cor" name="cor" type="text" autocomplete="off" placeholder="Ex.: preta com detalhes vermelhos">
+        </div>
+        <div class="field">
+          <label for="cert-chassi">Chassi / número de série <span aria-hidden="true">*</span></label>
+          <input id="cert-chassi" name="chassi" type="text" autocomplete="off" required aria-describedby="cert-chassi-ajuda">
+          <small id="cert-chassi-ajuda">Costuma ficar gravado embaixo do quadro, perto do pedal. É o dado usado na consulta pública.</small>
+        </div>
+        <div class="field field-wide">
+          <label for="cert-detalhes">Detalhes que identificam a bike</label>
+          <textarea id="cert-detalhes" name="detalhes" rows="3" placeholder="Adesivos, arranhões, cesta, bagageiro, selim trocado..."></textarea>
+        </div>
+        <div class="actions field-wide">
+          <button type="submit" class="btn btn-primary">Gerar certificado</button>
+          <button type="button" id="cert-imprimir" class="btn btn-secondary" disabled>Imprimir certificado</button>
+        </div>
+        <p id="cert-erro" class="error field-wide" role="alert" hidden></p>
+      </form>
+
+      <article id="certificado-imprimivel" class="certificate" hidden aria-label="Certificado gerado">
+        <div class="cert-head">
+          <span class="cert-brand">Alerta Bike</span>
+          <span class="cert-kind">Certificado de registro</span>
+        </div>
+        <h3 id="cert-nome" class="cert-name"></h3>
+        <dl class="cert-facts">
+          <div><dt>Chassi / série</dt><dd id="cert-out-chassi" class="mono"></dd></div>
+          <div><dt>Cor</dt><dd id="cert-out-cor"></dd></div>
+          <div><dt>Detalhes</dt><dd id="cert-out-detalhes"></dd></div>
+          <div><dt>Emitido em</dt><dd id="cert-out-data"></dd></div>
+        </dl>
+        <div class="cert-qr">
+          <div id="cert-qr" aria-hidden="false"></div>
+          <p>Aponte a câmera para consultar o registro desta bicicleta pelo chassi.<br>
+          <span id="cert-url" class="mono cert-url"></span></p>
+        </div>
+        <p class="cert-foot">Declaração do(a) proprietário(a), emitida pelo Alerta Bike. Não substitui nota fiscal nem documento oficial; o QR Code leva à consulta pública, que mostra se há alerta de furto ou roubo para este chassi.</p>
+      </article>
+    </section>
+
+    <!-- ============ 3. Registro guiado ============ -->
+    <section id="registro" aria-labelledby="registro-titulo" class="panel">
+      <h2 id="registro-titulo">Registro guiado: levaram minha bike</h2>
+      <p>Responda etapa por etapa. No final, você recebe textos prontos (relato para o B.O., WhatsApp, Instagram/Facebook, pedido de imagens de câmeras e aviso a lojas), uma lista de próximos passos e o botão para registrar o alerta oficial.</p>
+      <p class="notice"><strong>Não substitui o B.O.</strong> Faça também o boletim de ocorrência na delegacia ou na delegacia virtual do seu estado. Tudo o que você preencher fica salvo só neste aparelho; você pode apagar quando quiser.</p>
+
+      <div class="progress-wrap">
+        <p id="registro-progresso-texto" class="muted" role="status" aria-live="polite"></p>
+        <div class="progress" role="progressbar" id="registro-progresso" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-label="Progresso do registro guiado">
+          <span id="registro-progresso-barra"></span>
+        </div>
+      </div>
+
+      <form id="registro-form" novalidate>
+        <!-- Etapa 1 -->
+        <fieldset class="step" data-step="1">
+          <legend>Etapa 1 de 5 — Segurança e tipo de ocorrência</legend>
+          <div class="field">
+            <span class="field-label" id="rotulo-seguranca">Você está bem e em local seguro?</span>
+            <div class="options" role="radiogroup" aria-labelledby="rotulo-seguranca">
+              <label><input type="radio" name="seguranca" value="bem"> Estou bem e em local seguro</label>
+              <label><input type="radio" name="seguranca" value="risco"> Estou machucado(a) ou em perigo</label>
+            </div>
+          </div>
+          <p id="alerta-emergencia" class="alert" role="alert" hidden><strong>Em risco agora? Ligue 190 (Polícia) ou 192 (SAMU).</strong> Você pode retomar depois: o que já preencheu fica salvo neste aparelho.</p>
+          <div class="field">
+            <span class="field-label" id="rotulo-tipo">O que aconteceu?</span>
+            <div class="options" role="radiogroup" aria-labelledby="rotulo-tipo">
+              <label><input type="radio" name="tipo" value="furto"> Levaram sem eu ver, ou sem ameaça (furto)</label>
+              <label><input type="radio" name="tipo" value="roubo"> Fui ameaçado(a) ou agredido(a) (roubo)</label>
+            </div>
+            <small>Furto: sem ameaça nem violência contra você. Roubo: houve ameaça, força ou violência. Na dúvida, escolha o mais próximo — dá para voltar e ajustar.</small>
+          </div>
+          <p id="alerta-roubo" class="alert alert-warn" hidden><strong>Roubo é diferente de furto.</strong> Se ainda houver perigo, ligue 190. Se ficou machucado(a), peça atendimento médico (SAMU 192). Se estiver muito abalado(a), o CVV atende 24 h pelo 188, grátis. A bicicleta pode esperar.</p>
+        </fieldset>
+
+        <!-- Etapa 2 -->
+        <fieldset class="step" data-step="2" hidden>
+          <legend>Etapa 2 de 5 — Quando e onde foi</legend>
+          <div class="form-grid">
+            <div class="field">
+              <label for="reg-data">Data</label>
+              <input id="reg-data" name="data" type="date">
+            </div>
+            <div class="field">
+              <label for="reg-hora">Hora aproximada</label>
+              <input id="reg-hora" name="hora" type="time">
+            </div>
+            <div class="field">
+              <label for="reg-cidade">Cidade</label>
+              <input id="reg-cidade" name="cidade" type="text" autocomplete="address-level2">
+            </div>
+            <div class="field">
+              <label for="reg-uf">Estado (UF)</label>
+              <input id="reg-uf" name="uf" type="text" maxlength="2" autocomplete="address-level1" placeholder="Ex.: SC">
+            </div>
+            <div class="field field-wide">
+              <label for="reg-endereco">Rua e número / endereço</label>
+              <input id="reg-endereco" name="endereco" type="text" autocomplete="street-address" placeholder="Ex.: Av. Atlântica, 1500">
+            </div>
+            <div class="field">
+              <label for="reg-referencia">Ponto de referência</label>
+              <input id="reg-referencia" name="referencia" type="text" placeholder="Ex.: em frente à padaria">
+            </div>
+            <div class="field">
+              <label for="reg-local-tipo">Tipo de lugar</label>
+              <select id="reg-local-tipo" name="localTipo">
+                <option value="">Selecione (opcional)</option>
+                <option value="Rua ou calçada">Rua ou calçada</option>
+                <option value="Bicicletário público">Bicicletário público</option>
+                <option value="Estação ou terminal">Estação ou terminal</option>
+                <option value="Comércio, shopping ou mercado">Comércio, shopping ou mercado</option>
+                <option value="Condomínio ou prédio">Condomínio ou prédio</option>
+                <option value="Casa ou garagem">Casa ou garagem</option>
+                <option value="Trabalho, escola ou universidade">Trabalho, escola ou universidade</option>
+                <option value="Outro lugar">Outro lugar</option>
+              </select>
+            </div>
+          </div>
+          <small>Uma estimativa já ajuda. Pule o que não souber.</small>
+        </fieldset>
+
+        <!-- Etapa 3 -->
+        <fieldset class="step" data-step="3" hidden>
+          <legend>Etapa 3 de 5 — A bicicleta</legend>
+          <div class="form-grid">
+            <div class="field">
+              <label for="reg-marca">Marca</label>
+              <input id="reg-marca" name="marca" type="text" placeholder="Ex.: Caloi, Trek, Specialized">
+            </div>
+            <div class="field">
+              <label for="reg-modelo">Modelo</label>
+              <input id="reg-modelo" name="modelo" type="text" placeholder="Ex.: Marlin 7">
+            </div>
+            <div class="field">
+              <label for="reg-cor">Cor principal</label>
+              <input id="reg-cor" name="cor" type="text" placeholder="Ex.: preta com detalhes vermelhos">
+            </div>
+            <div class="field">
+              <label for="reg-chassi">Chassi / número de série</label>
+              <input id="reg-chassi" name="chassi" type="text" aria-describedby="reg-chassi-ajuda">
+              <small id="reg-chassi-ajuda">Costuma ficar embaixo do quadro, perto do pedal. Se não souber, deixe em branco e procure na nota fiscal ou no e-mail da loja.</small>
+            </div>
+            <div class="field field-wide">
+              <label for="reg-detalhes">O que torna a bike única?</label>
+              <textarea id="reg-detalhes" name="detalhes" rows="3" placeholder="Adesivos, arranhões, cesta, bagageiro, pedais, selim trocado..."></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Etapa 4 -->
+        <fieldset class="step" data-step="4" hidden>
+          <legend>Etapa 4 de 5 — Detalhes e contato</legend>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label for="reg-relato">Conte com suas palavras (opcional)</label>
+              <textarea id="reg-relato" name="relato" rows="4" placeholder="Ex.: deixei trancada por 20 minutos e, quando voltei, só restou o cadeado cortado."></textarea>
+            </div>
+            <div class="field">
+              <label for="reg-cameras">Tem câmeras por perto?</label>
+              <select id="reg-cameras" name="cameras">
+                <option value="">Não sei / prefiro não informar</option>
+                <option value="sim">Sim</option>
+                <option value="nao">Não que eu saiba</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reg-testemunhas">Testemunhas</label>
+              <input id="reg-testemunhas" name="testemunhas" type="text" placeholder="Alguém viu? Nome, contato ou descrição">
+            </div>
+            <div class="field">
+              <label for="reg-nome">Seu nome (opcional)</label>
+              <input id="reg-nome" name="contatoNome" type="text" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="reg-telefone">Telefone / WhatsApp com DDD (opcional)</label>
+              <input id="reg-telefone" name="contatoTel" type="tel" autocomplete="tel" inputmode="tel">
+            </div>
+            <div class="field">
+              <label for="reg-email">E-mail (opcional)</label>
+              <input id="reg-email" name="contatoEmail" type="email" autocomplete="email">
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" name="mostrarTelefone" value="sim"> Mostrar meu telefone nos textos públicos (por padrão fica escondido)</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Etapa 5: resultado -->
+        <fieldset class="step" data-step="5" hidden>
+          <legend>Etapa 5 de 5 — Textos prontos e próximos passos</legend>
+          <p>Confira os textos, copie o que precisar e siga a lista. Lembrete: <strong>estes textos não substituem o B.O.</strong> — registre a ocorrência e também o alerta oficial no Alerta Bike.</p>
+
+          <div id="registro-textos"></div>
+
+          <h3>Checklist de próximos passos</h3>
+          <ul id="registro-checklist" class="checklist"></ul>
+
+          <div class="actions">
+            <a class="btn btn-signal" href="index.html#/denuncia">Registrar o alerta oficial</a>
+            <a class="btn btn-secondary" id="registro-whatsapp" href="https://wa.me/" target="_blank" rel="noopener">Enviar texto pelo WhatsApp</a>
+          </div>
+        </fieldset>
+
+        <div class="actions step-nav">
+          <button type="button" id="registro-voltar" class="btn btn-ghost" hidden>Voltar</button>
+          <button type="button" id="registro-avancar" class="btn btn-primary">Avançar</button>
+          <button type="button" id="registro-apagar" class="btn btn-ghost">Apagar dados salvos</button>
+        </div>
+        <p id="registro-status" class="muted" role="status" aria-live="polite"></p>
+      </form>
+      <noscript><p class="notice">Ative o JavaScript para usar o registro guiado.</p></noscript>
+    </section>
+
+    <footer class="site-footer">
+      <p><a href="index.html">Voltar para a página inicial do Alerta Bike</a></p>
+      <p class="muted">Em emergência: Polícia 190 · SAMU 192 · CVV 188 (24 h, gratuito).</p>
+    </footer>
+  </main>
+
+  <script src="js/glorious.js"></script>
+</body>
+</html>
