@@ -27,9 +27,12 @@ app = FastAPI(title="Alerta Bike", version="1.0.0",
 app.add_middleware(GZipMiddleware, minimum_size=500)
 if config.ALLOWED_ORIGINS:
     app.add_middleware(CORSMiddleware, allow_origins=config.ALLOWED_ORIGINS,
+                       # Deploy previews do Netlify têm subdomínio próprio por PR.
+                       allow_origin_regex=r"https://[a-z0-9-]+--projeto-alerta-bike\.netlify\.app",
                        allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 
-CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+CSP = ("default-src 'self'; connect-src 'self' https://alerta-bike-api.onrender.com; "
+       "img-src 'self' data: https://alerta-bike-api.onrender.com; style-src 'self'; script-src 'self'; "
        "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")
 # A documentação interativa (/docs) precisa de CDN; relaxamos o CSP só nela.
 _DOCS = ("/docs", "/redoc", "/openapi.json")
