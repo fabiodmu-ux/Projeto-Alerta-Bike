@@ -11,6 +11,6 @@ services:
             - key: DATABASE_URL
         value: sqlite:///./alerta_bike.db
             - key: ALLOWED_ORIGINS
-        value: https://fabiodmu-ux.github.io
+        value: https://fabiodmu-ux.github.io,https://projeto-alerta-bike.netlify.app
             - key: SECRET_KEY
         sync: false

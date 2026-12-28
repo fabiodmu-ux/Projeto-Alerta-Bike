@@ -55,6 +55,13 @@
   // ---------- API ----------
   class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
 
+  // Hospedagem estática (GitHub Pages) não tem backend: chama a API no Render.
+  // No Netlify, o netlify.toml faz proxy de /api para o Render (mesma origem).
+  // Servido pelo próprio FastAPI/localhost, usa caminho relativo.
+  const API_BASE = location.hostname.endsWith(".github.io")
+    ? "https://alerta-bike-api.onrender.com" : "";
+  const urlFoto = (u) => (u && u.startsWith("/") ? API_BASE + u : u);
+
   async function api(path, { method = "GET", json, form, auth = false } = {}) {
     const headers = {};
     let body;
@@ -62,7 +69,7 @@
     if (form) body = form;
     if (auth) headers["Authorization"] = "Bearer " + session.token;
     let resp;
-    try { resp = await fetch(path, { method, headers, body }); }
+    try { resp = await fetch(API_BASE + path, { method, headers, body }); }
     catch (_) { throw new ApiError("Sem conexão. Verifique sua internet e tente novamente.", 0); }
     let data = null;
     try { data = await resp.json(); } catch (_) { /* sem corpo */ }
@@ -103,7 +110,7 @@
   function miniatura(bike) {
     const box = el("div", { class: "bike-thumb" });
     if (bike.foto_url) {
-      box.append(el("img", { src: bike.foto_url, alt: `Foto da bicicleta ${bike.marca} ${bike.modelo}`, loading: "lazy" }));
+      box.append(el("img", { src: urlFoto(bike.foto_url), alt: `Foto da bicicleta ${bike.marca} ${bike.modelo}`, loading: "lazy" }));
     } else {
       const s = icon("i-bike", "");
       s.style.color = corDaBike(bike.cor);   // CSSOM: permitido pelo CSP
@@ -537,7 +544,7 @@
         const avs = i.avistamentos.length
           ? el("ul", {}, i.avistamentos.map((a) => el("li", {},
               `${dataHora(a.criado_em)}${a.local_referencia ? " · " + a.local_referencia : ""}${a.observacao ? " — " + a.observacao : ""}`,
-              a.foto_url ? el("img", { src: a.foto_url, alt: "Foto enviada no avistamento", loading: "lazy" }) : null)))
+              a.foto_url ? el("img", { src: urlFoto(a.foto_url), alt: "Foto enviada no avistamento", loading: "lazy" }) : null)))
           : el("p", { class: "bike-meta", text: "Nenhum avistamento recebido." });
         lista.append(el("article", { class: "hist" },
           el("span", { class: "chassi", text: `${i.marca} ${i.modelo} · ${i.numero_quadro}` }),
